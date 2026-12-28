@@ -924,7 +924,7 @@ function start(players,cfg,tm){const pl=names(players);if(cfg.mode==='killer'){c
  rest(()=>['medals','ranks','cup'].forEach(n=>new Image().src=img(n)));RW=[];NS=[];fix=-1;keepGame(true);people(G).forEach(p=>new Image().src=dimg('d',p.color,p.sk));st=play(G);tot='';mul='S';alt=0;show('partie');versus();if((P.tu||0)<2&&P.input==='cible'&&matchMedia('(pointer:coarse)').matches)setTimeout(()=>{if(view==='partie'&&!G.th.length)toast('Pose le doigt sur la cible, glisse pour viser avec la loupe, puis lâche.',6500)},3100);say(thr().name+', à toi de lancer')}
 /* demande confirmation avant d'effacer une partie en cours */
 const away=()=>show(G&&G.tm&&T?'tournoi':'jouer'),stopLb=()=>G.tm&&T?'Arrêter le match':'Arrêter la partie',stopTx=()=>(G.tm&&T?'Si tu l’arrêtes, il est effacé et restera à jouer dans le tournoi.':'Si tu l’arrêtes, elle est effacée et ne compte pas dans les statistiques.')+(G.by&&G.by!==DEV?' Cela l’arrêtera aussi sur ton autre appareil.':'');
-let pend=null;function launch(f){if(G&&G.th.length&&play(G).win===null){pend=f;ask('<h2>Une partie est en cours</h2><p>En lancer une nouvelle l’efface.</p><div class="seg do"><button data-a="start2">Nouvelle partie</button><button data-a="resume2">Reprendre l’autre</button></div>')}else f()}
+let pend=null;function launch(f){if(G&&G.th.length&&play(G).win===null){pend=f;ask('<h2>Une partie est en cours</h2><p>En lancer une nouvelle l’efface.</p><div class="seg do"><button data-a="start2">Nouvelle partie</button><button data-a="resume2">Reprendre l’autre</button></div><div class="seg do"><button data-a="shut">Annuler</button></div>')}else f()}
 let vsT;
 function versus(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;clearTimeout(botT);const M=tally(),v=$('vs'),N=G.players.length;
  v.style.setProperty('--h',(46/N)+'vh');v.className=N<4&&innerHeight>560?'duel':'';v.innerHTML=G.players.map(p=>`<div class="v" style="--c:${COL[p.color]}"><div><b>${esc(p.name)}</b>${p.mem?p.mem.map(q=>esc(q.name)).join(', ')+(p.num?', numéro '+p.num:''):p.num?'Numéro '+p.num:p.st?'Part de '+p.st:p.bot?'Niveau '+BOT[p.bot].toLowerCase():who(M,p)}</div>${flt(p.color)}${lie(p.color,p.sk)}</div>`).join('')+(N===2?'<em>VS</em>':'')+`<p>${G.tm&&T?rname(G.tm.i)+' · ':''}${titre(G.cfg)}${G.cfg.legs>1?`, ${G.cfg.legs} manches gagnantes`:''}</p>`;
@@ -962,10 +962,12 @@ function total(){
  if(v===rem){const ok=[1,2,3].filter(n=>routes(rem,n,c.out).length);
   if(!st.open[st.cur]||!ok.length)return toast(`${rem} ne se finit pas en trois fléchettes sur un ${OUT[c.out]}`);
   if(ok.length===1)return throwIt({t:v,d:3});
-  return ask(`<h2>Fini en combien de fléchettes ?</h2><div class="seg do">${ok.map(n=>`<button data-a="fd3" data-v="${n}">${n}</button>`).join('')}</div>`)}
+  return ask(`<h2>Fini en combien de fléchettes ?</h2><div class="seg do">${ok.map(n=>`<button data-a="fd3" data-v="${n}">${n}</button>`).join('')}</div><div class="seg do"><button data-a="shut">Annuler</button></div>`)}
  throwIt({t:v,d:3})}
 function ask(h){clearTimeout(botT);$('dlg').innerHTML=h;if(!$('dlg').open){$('dlg').showModal();$('dlg').tabIndex=-1;$('dlg').focus({preventScroll:true})}}
 const shut=()=>{if($('dlg').open)$('dlg').close()};
+/* toucher à côté ferme la fenêtre, sauf si on y tape un prénom */
+$('dlg').addEventListener('click',e=>{const d=$('dlg');if(e.target!==d||!e.detail||d.querySelector('input'))return;const q=d.getBoundingClientRect();if(e.clientX<q.left||e.clientX>q.right||e.clientY<q.top||e.clientY>q.bottom)shut()});
 $('dlg').addEventListener('close',()=>{if(K&&!$('dlg').open){K=null;const f={jouer:rHome,tournoi:rTour,stats:rStats}[view];if(f)f()}bot()});
 
 /* ---------- tournoi en cours ---------- */
@@ -1343,7 +1345,7 @@ const OI=Object.fromEntries(Object.entries({snd:'M4 9.500v5h3.500L12 18.500v-13L
 const A={
  go:d=>show(d.v),slide:d=>slide(+d.v),card(d){if(d.v!==S.mode)A.set({k:'game',v:d.v});else if(!wide())sheetOn('osh')},sh:d=>sheetOn(d.v),shx:()=>sheetOn(null),resume:()=>show('partie'),
  set(d){const v=isNaN(d.v)?d.v:+d.v;if(d.k==='game'){S.mode=v;keep();rHome();return toCard(GK.indexOf(v),true)}else if(d.k==='rd')S.rd={...S.rd,[S.mode]:v};else S[d.k]=v;keep();rHome()},
- daily(){const h=S.players.filter(p=>!p.bot);if(h.length>1)return ask(`<h2>Qui relève le défi ?</h2><div class="seg do">${h.map(p=>`<button data-a="daygo" data-v="${S.players.indexOf(p)}">${esc(p.name||'Joueur '+(S.players.indexOf(p)+1))}</button>`).join('')}</div>`);A.daygo({v:h.length?S.players.indexOf(h[0]):-1})},
+ daily(){const h=S.players.filter(p=>!p.bot);if(h.length>1)return ask(`<h2>Qui relève le défi ?</h2><div class="seg do">${h.map(p=>`<button data-a="daygo" data-v="${S.players.indexOf(p)}">${esc(p.name||'Joueur '+(S.players.indexOf(p)+1))}</button>`).join('')}</div><div class="seg do"><button data-a="shut">Annuler</button></div>`);A.daygo({v:h.length?S.players.indexOf(h[0]):-1})},
  daygo(d){shut();const D=daily(new Date()),p=S.players[d.v]||{name:'Joueur 1',color:0,bot:0};launch(()=>start([p],{mode:'co',legs:1,rounds:5,tg:D.tg,out:S.out,day:D.key}))},
  more(){MR=MR?0:1;rHome()},hcat(d){HM=d.v;HK='';const t=$('sb').parentNode.scrollTop;rStats();$('sb').parentNode.scrollTop=t;const b=document.querySelector(`.cat [data-v="${d.v}"]`);if(b){b.focus({preventScroll:true});const s=b.parentNode;s.scrollLeft=b.offsetLeft-s.offsetLeft-(s.clientWidth-b.offsetWidth)/2}},wtab(d){WT=d.v==='c'?1:0;const t=$('sb').scrollTop;rStats();$('sb').scrollTop=t},who(d){SP=d.v;HM=HK='';rStats();const w=document.querySelector('.who');if(innerWidth<900)w.scrollIntoView({behavior:'smooth'})},
  trules(){TO=1;rTour();$('tsh').querySelector('header button').focus({preventScroll:true})},trx(){TO=0;rTour();const e=document.querySelector('.rul');if(e&&e.offsetParent)e.focus({preventScroll:true})},
