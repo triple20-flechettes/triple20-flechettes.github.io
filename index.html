@@ -581,9 +581,9 @@ dialog:focus{outline:0}dialog::backdrop{background:#000000b3}dialog h2{margin-bo
 .pad button.m[aria-pressed=true]{background:linear-gradient(#fff,var(--cr) 60%);color:var(--blk);text-shadow:none;box-shadow:0 var(--kd) 0 color-mix(in srgb,var(--cr) 58%,#5a3a1a),0 calc(var(--kd) + 3px) 7px #0007}
 [data-th=neon] .pad button.m[aria-pressed=true]{box-shadow:0 var(--kd) 0 #6fa9c4,0 0 18px #a6fbff66}
 .pad button.ok{color:#fff;background:radial-gradient(120% 130% at 50% -30%,color-mix(in srgb,var(--p1) 88%,#fff),var(--p1) 30%,var(--p2) 75%);box-shadow:inset 0 1px #ffffff80,0 var(--kd) 0 var(--p3),0 calc(var(--kd) + 3px) 7px #0007}
-.pad button:active:not(:disabled){transform:translateY(calc(var(--kd)*.8));box-shadow:inset 0 0 0 1px #ffffff1f,inset 0 2px 6px #0009,0 1px 0 var(--ke);transition-duration:0s}
+.pad button.dn{transform:translateY(calc(var(--kd)*.8));box-shadow:inset 0 0 0 1px #ffffff1f,inset 0 2px 6px #0009,0 1px 0 var(--ke);transition-duration:0s}
 .pad button:disabled{box-shadow:inset 0 0 0 1px #ffffff14}
-.pad .aim:not(:active){box-shadow:inset 0 0 0 2.500px var(--sun),0 var(--kd) 0 color-mix(in srgb,var(--sun) 48%,#201000),0 0 14px color-mix(in srgb,var(--sun) 38%,#0000)!important}
+.pad .aim:not(.dn){box-shadow:inset 0 0 0 2.500px var(--sun),0 var(--kd) 0 color-mix(in srgb,var(--sun) 48%,#201000),0 0 14px color-mix(in srgb,var(--sun) 38%,#0000)!important}
 /* killer : le numéro sur sa plaque, le prénom en grand, l'or quand on peut attaquer */
 .kl>div{padding:0 calc(9*var(--k)) 0 0!important;gap:calc(9*var(--k));overflow:hidden}
 .kl>div>b{align-self:stretch;min-width:calc(54*var(--k));display:grid;align-content:center;justify-items:center;padding:.06em 0 0;background:#00000047;box-shadow:inset -1px 0 #ffffff24}
@@ -623,6 +623,7 @@ dialog:focus{outline:0}dialog::backdrop{background:#000000b3}dialog h2{margin-bo
 @media(min-width:1600px) and (min-height:860px){.pan>.pri{margin-inline:calc(20px/1.2)}}
 /* modèle à gagner : le nom passe sous la fléchette */
 .skl:not(.kit *) .skt.no span img{top:-38%}
+.pad,#miss,#undo{touch-action:none}.pad button{-webkit-touch-callout:none}
 /* version installée : barre du bas des iPhone, encoche en paysage */
 body{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}nav{padding-bottom:env(safe-area-inset-bottom)}#game{padding-bottom:env(safe-area-inset-bottom)}#win{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}.sh .bx_{padding-bottom:calc(26px + env(safe-area-inset-bottom))}#toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 @media(max-width:640px) and (min-height:481px){dialog:not(:has(input)){padding-bottom:calc(22px + env(safe-area-inset-bottom))}dialog:has(.kit){padding-bottom:calc(14px + env(safe-area-inset-bottom))}dialog .kit{max-height:calc(86vh - 40px - env(safe-area-inset-bottom))}}
@@ -909,6 +910,9 @@ const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&
 const LS={get(k){try{return JSON.parse(localStorage.getItem('t20.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('t20.'+k,JSON.stringify(v))}catch{}}};
 /* n'écrit dans la page que ce qui a changé */
 const was={};const put=(id,h)=>{if(was[id]!==h){was[id]=h;$(id).innerHTML=h}};
+/* les touches sont retouchées sur place : les recréer sous le doigt ferait perdre l'appui */
+const tpl=document.createElement('template');function keys(id,L){const g=$(id),W=was[id];if(!W||W.length!==L.length)g.innerHTML=L.join('');else L.forEach((h,i)=>{if(h===W[i])return;tpl.innerHTML=h;const n=tpl.content.firstElementChild,b=g.children[i],dn=b.classList.contains('dn');
+ for(const a of[...b.attributes])if(!n.hasAttribute(a.name))b.removeAttribute(a.name);for(const a of n.attributes)if(b.getAttribute(a.name)!==a.value)b.setAttribute(a.name,a.value);if(b.innerHTML!==n.innerHTML)b.innerHTML=n.innerHTML;if(dn)b.classList.add('dn')});was[id]=L}
 const MO={x01:{n:'501',s:'Le classique, de 101 à 1001',r:'Chacun part du même score et descend à zéro pile.'},
  cricket:{n:'Cricket',s:'Ferme les cases, marque dessus',r:'Touche trois fois chaque numéro de 15 à 20 et le bull pour les fermer. Un double compte pour deux touches, un triple pour trois.'},
  killer:{n:'Killer',s:'Prends les vies des autres',r:'Chacun reçoit un numéro au hasard. Touche le tien pour devenir Killer, puis vise ceux des autres pour leur prendre des vies. Le dernier debout gagne.'},
@@ -970,7 +974,7 @@ function say(...L){let t=L.map(q=>q&&(q[0]===1||P[q[0]])?String(q[1]??''):'').fi
 let toastT;function toast(t,ms=2800){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,ms)}
 let flT;const flOff=()=>{clearTimeout(flT);$('flash').className=''};
 /* bande : annonce d'une volée ordinaire, posée sur la zone du score pour laisser la cible libre */
-function flash(big,small,color,long,band){const f=$('flash'),n=String(big).length,ac=band&&$('score').querySelector('.act'),q=ac&&ac.getBoundingClientRect();f.innerHTML=`<div>${long&&n===3&&!calm()?[...String(big)].map((d,i)=>`<b style="--i:${i}">${d}</b>`).join(''):esc(big)}<small>${esc(small)}</small></div>`;f.style.cssText=`--fc:${color};`+(q&&q.height?`left:${q.left+4}px;top:${q.top+2}px;width:${q.width-8}px;height:${q.height-4}px;font-size:${Math.min((q.height-4)*.8,(q.width-40)*.85/Math.max(3,n*.62)).toFixed(1)}px`:n>3?`font-size:min(${Math.round(170/n)}vw,240px)`:'');clearTimeout(flT);f.className='';void f.offsetWidth;f.className=long?'big':q&&q.height?'bd1':'go1';flT=setTimeout(flOff,long?2400:q&&q.height?1050:1350)}
+function flash(big,small,color,long,band){const f=$('flash'),n=String(big).length,ac=band&&$('score').querySelector('.act'),q=ac&&ac.getBoundingClientRect();f.innerHTML=`<div>${long&&n===3&&!calm()?[...String(big)].map((d,i)=>`<b style="--i:${i}">${d}</b>`).join(''):esc(big)}<small>${esc(small)}</small></div>`;f.style.cssText=`--fc:${color};`+(q&&q.height?`left:${q.left+4}px;top:${q.top+2}px;width:${q.width-8}px;height:${q.height-4}px;font-size:${Math.min((q.height-4)*.8,(q.width-40)*.85/Math.max(3,n*.62)).toFixed(1)}px`:n>3?`font-size:min(${Math.round(170/n)}vw,240px)`:'');clearTimeout(flT);f.className='';void f.offsetWidth;f.className=long?'big':q&&q.height?'bd1':'go1';const w=long?2400:q&&q.height?1050:1350;flT=setTimeout(()=>{f.style.pointerEvents='none';flT=setTimeout(flOff,w*.4)},w*.6)}
 /* ---------- effets : une seule toile, arrêtée dès qu'il n'y a plus rien à dessiner ---------- */
 const calm=()=>!P.fx||matchMedia('(prefers-reduced-motion:reduce)').matches;
 const PAL={finale:['#ffffff','#ffe14a','#138a50','#f03a52','#ffd9b0'],pub:['#ffd98a','#e6a83c','#fff3d0','#2f8a57','#b5392a'],neon:['#ff3fa4','#35d6ff','#a45cff','#ffffff','#f6ff4a']};
@@ -1280,10 +1284,10 @@ function rGame(anim){
  $('bd').hidden=mode!=='cible';$('kpw').hidden=mode!=='pave';$('tpw').hidden=mode!=='total';
  put('tabs',[['cible','Cible','<circle class="df" cx="12" cy="12" r="9.500"/><circle cx="12" cy="12" r="4.800"/><circle cx="12" cy="12" r="1" fill="currentColor"/>'],['pave','Pavé','<g class="df"><rect x="3" y="3" width="7.500" height="7.500" rx="2"/><rect x="13.500" y="3" width="7.500" height="7.500" rx="2"/><rect x="3" y="13.500" width="7.500" height="7.500" rx="2"/><rect x="13.500" y="13.500" width="7.500" height="7.500" rx="2"/></g>'],...(PTS[m]?[['total','Total','<path d="M18 7.500V4.500H6l7 7.500-7 7.500h12v-3"/>']]:[])].map(([k,t,d])=>`<button data-a="input" data-v="${k}" aria-pressed="${k===mode}" ${k==='total'&&s.turn.length?'disabled title="Termine ou annule d’abord la volée"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>${t}</button>`).join(''));
  const off=tq.bot?'disabled':'',ak=can?aim[0]:null,am=ak&&ak!=='M'?ak[0]:'',an=am?num(ak):0,free=!!ch&&!!a.zone&&/choix/.test(ch[1]||''),ring=(v)=>an===v&&(free||mul===am)?' aim':'';$('miss').disabled=!!tq.bot;
- if(mode==='pave')put('kp',[['S','Simple'],['D','Double'],['T','Triple']].map(([k,t])=>`<button class="m${am&&!free&&mul!==am&&k===am?' aim':''}" data-a="mul" data-v="${k}" aria-pressed="${mul===k}">${t}</button>`).join('')+
-  Array.from({length:20},(_,i)=>`<button data-a="key" data-v="${20-i}" class="${mul==='S'?'':'tn'}${ring(20-i)}" ${mul==='S'?'':`style="--a:${segc(mul+(20-i))[0]}"`} ${off}>${mul==='S'?'':mul}${20-i}</button>`).join('')+`<button data-a="key" data-v="25" class="${ring(25)}" ${off||(mul==='T'?'disabled':'')}>${mul==='D'?'Bull':25}</button><button data-a="miss" ${off}>Raté</button>`);
- if(mode==='total')put('tp',`<output>${tot||'<span style="opacity:.5;">Total des trois fléchettes</span>'}</output>`+
-  [1,2,3,'q60',4,5,6,'q100',7,8,9,'q140','⌫',0,'ok','q180'].map(k=>typeof k==='string'&&k[0]==='q'?`<button data-a="quick" data-v="${k.slice(1)}" ${off}>${k.slice(1)}</button>`:`<button data-a="dig" data-v="${k}" ${off} class="${k==='ok'?'ok':''}" ${k==='⌫'?'aria-label="Effacer"':''}>${k==='ok'?'Valider':k}</button>`).join(''));
+ if(mode==='pave')keys('kp',[...[['S','Simple'],['D','Double'],['T','Triple']].map(([k,t])=>`<button class="m${am&&!free&&mul!==am&&k===am?' aim':''}" data-a="mul" data-v="${k}" aria-pressed="${mul===k}">${t}</button>`),
+  ...Array.from({length:20},(_,i)=>`<button data-a="key" data-v="${20-i}" class="${mul==='S'?'':'tn'}${ring(20-i)}" ${mul==='S'?'':`style="--a:${segc(mul+(20-i))[0]}"`} ${off}>${mul==='S'?'':mul}${20-i}</button>`),`<button data-a="key" data-v="25" class="${ring(25)}" ${off||(mul==='T'?'disabled':'')}>${mul==='D'?'Bull':25}</button>`,`<button data-a="miss" ${off}>Raté</button>`]);
+ if(mode==='total')keys('tp',[`<output>${tot||'<span style="opacity:.5;">Total des trois fléchettes</span>'}</output>`,
+  ...[1,2,3,'q60',4,5,6,'q100',7,8,9,'q140','⌫',0,'ok','q180'].map(k=>typeof k==='string'&&k[0]==='q'?`<button data-a="quick" data-v="${k.slice(1)}" ${off}>${k.slice(1)}</button>`:`<button data-a="dig" data-v="${k}" ${off} class="${k==='ok'?'ok':''}" ${k==='⌫'?'aria-label="Effacer"':''}>${k==='ok'?'Valider':k}</button>`)]);
  if(!s.turn.length||anim===undefined)put('side',sheet());
  $('win').hidden=s.win===null||hold;if(s.win!==null&&!hold)rWin();
  bot()}
@@ -1642,7 +1646,19 @@ addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.da
  if(!$('tpw').hidden){if(/^\d$/.test(e.key))A.dig({v:e.key});else if(e.key==='Backspace')A.dig({v:'⌫'});else if(e.key==='Enter'){e.preventDefault();total()}}});
 
 document.documentElement.dataset.th=P.th=AMB[(LS.get('prefs')||{}).th]?LS.get('prefs').th:'finale';$('gb').innerHTML=board().replace('<g class="aims">','<path id="dim" class="dim"/><g class="aims">');$('fb').innerHTML=board();
-{const f=$('flash');let d=0;f.addEventListener('pointerdown',()=>d=1);f.addEventListener('click',e=>{e.stopPropagation();if(d)flOff();d=0})}
+/* touches de saisie : on suit le doigt nous-mêmes. Le clic du navigateur se perd si le doigt glisse un peu, si la touche s'enfonce ou si deux doigts se croisent */
+{let up=null;const D=new Map(),SEL='.pad button,#miss,#undo',far=(e,q)=>Math.hypot(e.clientX-q.x,e.clientY-q.y);
+ const key=e=>{const b=e.target.closest&&e.target.closest(SEL);if(b)return b;const g=e.target.closest&&e.target.closest('.pad');if(!g)return null;let m=14,o=null;for(const q of g.querySelectorAll('button')){const r=q.getBoundingClientRect(),d=Math.hypot(Math.max(r.left-e.clientX,0,e.clientX-r.right),Math.max(r.top-e.clientY,0,e.clientY-r.bottom));if(d<m){m=d;o=q}}return o};
+ const lift=d=>{const w=90-(performance.now()-d.t);setTimeout(()=>d.b.classList.remove('dn'),Math.max(0,w))},go=id=>{const d=D.get(id);D.delete(id);lift(d);if(!d.b.disabled)A[d.s.a](d.s)};
+ document.addEventListener('pointerdown',e=>{if(e.button||$('dlg').open)return;const b=key(e);if(!b||b.disabled)return;const tc=e.pointerType!=='mouse';if(tc&&Math.max(e.width,e.height)>110)return;
+  if(tc&&up&&e.timeStamp-up.t<80&&far(e,up)<12)return;for(const[id,d]of[...D])if(performance.now()-d.t<1500)go(id);else{D.delete(id);lift(d)}if(b.disabled)return;
+  b.classList.add('dn');D.set(e.pointerId,{b,s:{...b.dataset},r:b.getBoundingClientRect(),t:performance.now()});try{b.setPointerCapture(e.pointerId)}catch{}});
+ document.addEventListener('pointerup',e=>{const d=D.get(e.pointerId);if(!d)return;up={x:e.clientX,y:e.clientY,t:e.timeStamp};const r=d.r,mx=Math.max(16,r.width*.45),my=Math.max(16,r.height*.45);
+  if(e.clientX>r.left-mx&&e.clientX<r.right+mx&&e.clientY>r.top-my&&e.clientY<r.bottom+my)go(e.pointerId);else{D.delete(e.pointerId);lift(d)}});
+ document.addEventListener('pointercancel',e=>{const d=D.get(e.pointerId);if(d){D.delete(e.pointerId);lift(d)}});
+ /* le clic qui suit un appui déjà compté est ignoré ; le clavier (detail 0) passe */
+ document.addEventListener('click',e=>{if(up&&e.detail&&e.timeStamp-up.t<500&&far(e,up)<24){e.stopPropagation();e.preventDefault()}},true);
+ $('flash').addEventListener('pointerdown',e=>{flOff();up={x:e.clientX,y:e.clientY,t:e.timeStamp}})}
 {const sv=$('gb').querySelector('.board'),aim=sv.querySelector('.aims'),pk=$('peek'),ln=$('lens'),li=ln.querySelector('img'),ls=ln.querySelector('svg'),lb_=ln.querySelector('b');let on=null,lk='',end=null,pkT;const LR=70,LZ=2.5;
  /* bords mesurés sur l'image de chaque ambiance, au milieu du fil */
  const RI={finale:{b:14,o:32.5,t0:95,t1:120,d0:158.8,d1:184},pub:{b:14.5,o:32.5,t0:95,t1:120,d0:159,d1:184.5},neon:{b:15.5,o:34,t0:94,t1:121,d0:158,d1:185}};
