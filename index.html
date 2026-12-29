@@ -957,10 +957,16 @@ const snd={dart(){buzz(16);if(on_()){tone(150,0,.11,'sine',.6);noise(.06,(d,sr)=
  heart(){if(on_())[0,.17,.85,1.02].forEach((t,i)=>tone(i%2?62:76,.15+t,.16,'sine',i%2?.5:.75))},intro(){if(on_()){tone(65,0,.9,'sine',.7);roar(1.8,.5);if(P.th!=='neon')claps(2.3,170)}}};
 let ttsOff=0;/* chaque morceau de phrase appartient à un commutateur : voice scores, vt tour, coach quoi viser, vm grands moments */
 const VX=['voice','vt','coach','vm'];
-function say(...L){let t=L.map(q=>q&&(q[0]===1||P[q[0]])?String(q[1]??''):'').filter(Boolean).join('. ').replace(/([!?])\./g,'$1').replace(/\bbull\b/gi,'boule');if(!t||quiet)return;
+/* « | » sépare des morceaux dits l'un après l'autre, avec un vrai silence entre eux */
+let spN=0,spT,spU;function hush(){spN++;clearTimeout(spT);spU=null;if(window.speechSynthesis)speechSynthesis.cancel()}
+function speak(t){hush();const N=spN,V=view,Q=t.split('|').map(q=>q.trim()).filter(Boolean),v=speechSynthesis.getVoices().find(v=>/^fr/i.test(v.lang));
+ (function go(i){if(N!==spN||i&&(view!==V||document.hidden))return;const u=spU=new SpeechSynthesisUtterance(Q[i]);u.lang='fr-FR';u.rate=.95;if(v)u.voice=v;
+  if(i+1<Q.length){let ok=0;const nx=()=>{if(ok||N!==spN)return;ok=1;clearTimeout(spT);spT=setTimeout(()=>go(i+1),/^donc/.test(Q[i+1])?450:250)};u.onend=u.onerror=nx;spT=setTimeout(nx,2500+Q[i].length*110)}
+  speechSynthesis.speak(u)})(0)}
+function say(...L){let t=L.map(q=>q&&(q[0]===1||P[q[0]])?String(q[1]??''):'').filter(Boolean).join('|').replace(/\bbull\b/gi,'boule');if(!t||quiet)return;
  const fr=window.speechSynthesis&&(speechSynthesis.getVoices().some(v=>/^fr/i.test(v.lang))||!speechSynthesis.getVoices().length);
- if(!fr){if(tts&&Date.now()>ttsOff)tts.speak(t,{language:'fr'}).catch(e=>{const c=e&&e.code;if(c==='rate_limited')ttsOff=Date.now()+6e4;else if(c==='not_granted')tts=null});return}
- try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=1.05;const v=speechSynthesis.getVoices().find(v=>/^fr/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch{}}
+ if(!fr){if(tts&&Date.now()>ttsOff)tts.speak(t.replace(/([!?])?\s*\|/g,(m,a)=>(a||'.')+' '),{language:'fr'}).catch(e=>{const c=e&&e.code;if(c==='rate_limited')ttsOff=Date.now()+6e4;else if(c==='not_granted')tts=null});return}
+ try{speak(t)}catch{}}
 let toastT;function toast(t,ms=2800){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,ms)}
 let flT;const flOff=()=>{clearTimeout(flT);$('flash').className=''};
 /* bande : annonce d'une volée ordinaire, posée sur la zone du score pour laisser la cible libre */
@@ -1081,7 +1087,7 @@ function mkcfg(){const m=S.mode,c={mode:m,legs:LEGS.includes(m)?S.legs:1};
  if(S.rd[m])c.rounds=S.rd[m];if(m==='co')Object.assign(c,{out:S.out,tg:targets(S.rd.co,Math.random).concat(targets(10,Math.random))});return c}
 function start(players,cfg,tm){const pl=names(players);if(cfg.mode==='killer'){const n=mix(ORD);pl.forEach((p,i)=>p.num=n[i])}
  G={id:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:tick(),by:DEV,cfg,th:[],players:pl};if(tm)G.tm=tm;
- rest(()=>['medals','ranks','cup'].forEach(n=>new Image().src=img(n)));RW=[];NS=[];fix=-1;keepGame(true);people(G).forEach(p=>new Image().src=dimg('d',p.color,p.sk));st=play(G);tot='';mul='S';alt=0;show('partie');versus();if((P.tu||0)<2&&P.input==='cible'&&matchMedia('(pointer:coarse)').matches)setTimeout(()=>{if(view==='partie'&&!G.th.length)toast('Pose le doigt sur la cible, glisse pour viser avec la loupe, puis lâche.',6500)},3100);{const t=coach();say(P.vt&&!thr().bot?[1,thr().name+', à toi de commencer'+(t?'. '+t:'')]:['coach',t])}}
+ rest(()=>['medals','ranks','cup'].forEach(n=>new Image().src=img(n)));RW=[];NS=[];fix=-1;keepGame(true);people(G).forEach(p=>new Image().src=dimg('d',p.color,p.sk));st=play(G);tot='';mul='S';alt=0;show('partie');versus();if((P.tu||0)<2&&P.input==='cible'&&matchMedia('(pointer:coarse)').matches)setTimeout(()=>{if(view==='partie'&&!G.th.length)toast('Pose le doigt sur la cible, glisse pour viser avec la loupe, puis lâche.',6500)},3100);{const t=coach();say(P.vt&&!thr().bot?[1,thr().name+', à toi de commencer'+(t?'|'+t:'')]:['coach',t])}}
 /* demande confirmation avant d'effacer une partie en cours */
 const away=()=>show(G&&G.tm&&T?'tournoi':'jouer'),stopLb=()=>G.tm&&T?'Arrêter le match':'Arrêter la partie',stopTx=()=>(G.tm&&T?'Si tu l’arrêtes, il est effacé et restera à jouer dans le tournoi.':'Si tu l’arrêtes, elle est effacée et ne compte pas dans les statistiques.')+(G.by&&G.by!==DEV?' Cela l’arrêtera aussi sur ton autre appareil.':'');
 let pend=null;function launch(f){if(G&&G.th.length&&play(G).win===null){pend=f;ask('<h2>Une partie est en cours</h2><p>En lancer une nouvelle l’efface.</p><div class="seg do"><button data-a="start2">Nouvelle partie</button><button data-a="resume2">Reprendre l’autre</button></div><div class="seg do"><button data-a="shut">Annuler</button></div>')}else f()}
@@ -1094,11 +1100,11 @@ const minus=t=>String(t).replace('−','moins ').replace(/^\+/,'');
 /* le conseil dit à voix haute : au début du tour, puis seulement si la fléchette change le plan */
 const sayK=k=>k==='D25'?'bull':k==='S25'?'le 25':({S:'simple ',D:'double ',T:'triple '})[k[0]]+num(k);
 function plan(){if(!P.coach||!G||st.win!==null||thr().bot)return null;const a=advice(st,G.cfg,G.players),w=a.ways[alt%a.ways.length];return{a,w,cur:st.cur,leg:st.leg,sc:G.cfg.mode==='co'?st.rem:st.score[st.cur],n:st.turn.length}}
-function coach(old,h){const q=plan();if(!q)return'';const{a,w}=q,m=G.cfg.mode,s=st,fresh=!s.turn.length,had=old&&!fresh&&old.cur===q.cur&&old.leg===q.leg,L=w.map(sayK).join(', ');
- if(m==='x01'||m==='co'){const rem=m==='co'?s.rem:s.score[s.cur],left=`il te reste ${rem}. `;if(had&&old.a.fin&&old.sc===rem&&old.w[0]===w[0])return'';
+function coach(old,h){const q=plan();if(!q)return'';const{a,w}=q,m=G.cfg.mode,s=st,fresh=!s.turn.length,had=old&&!fresh&&old.cur===q.cur&&old.leg===q.leg,L=w.map(sayK).join('|');
+ if(m==='x01'||m==='co'){const rem=m==='co'?s.rem:s.score[s.cur],left=`il te reste ${rem}|donc, `;if(had&&old.a.fin&&old.sc===rem&&old.w[0]===w[0])return'';
   if(a.entry)return fresh?'commence par un double':'';
   if(a.fin)return had&&old.a.fin&&old.w[0]===h.k&&old.w.slice(1).join()===w.join()?'':left+L;
-  return had&&old.a.fin&&a.leave?left+`Vise ${L} pour laisser ${a.leave}`:''}
+  return had&&old.a.fin&&a.leave?left+`vise ${L}|pour laisser ${a.leave}`:''}
  if(had&&old.a.lab&&a.lab&&m==='cricket'&&old.a.aim.n===a.aim.n&&old.a.aim.pts===a.aim.pts)return'';
  if(m==='cricket'){const z=a.aim,n=z.n===25?'bull':z.n;return(z.pts?`${G.cfg.cv==='cut'?'donne des points aux autres':'marque des points'} sur le ${n}`:`ferme le ${n}, `+(z.by>=0?a.lab[1]:a.lab[1].replace(' 1 ',' une ')))}
  if(m==='clock')return had&&old.w[0]===w[0]?'':fresh?s.score[s.cur]>20?'touche le bull pour gagner':'touche le '+s.score[s.cur]:s.score[s.cur]>20?'le bull pour gagner':'le '+s.score[s.cur];
@@ -1108,7 +1114,7 @@ function coach(old,h){const q=plan();if(!q)return'';const{a,w}=q,m=G.cfg.mode,s=
 /* qui joue, et ce qu'il doit viser */
 function nextUp(tip,left){const fresh=!st.turn.length&&st.win===null&&!thr().bot;return P.vt&&fresh&&G.players.length+(cur().mem?1:0)>1?[1,thr().name+', '+(tip||left||'à toi')]:['coach',tip]}
 function throwIt(h,far){
- if(!G||st.win!==null)return;sure();sweep();quiet=!!far;
+ if(!G||st.win!==null)return;sure();sweep();quiet=!!far;if(!far&&!thr().bot)hush();
  const pl0=!far&&fix<0?plan():null,R=fix<0?[]:st.turn.slice(fix+1),A0=st.at;if(fix>=0){G.th.length=A0+fix;fix=-1}
  G.th.push(h);st=play(G);for(const q of R){if(st.win!==null||st.at!==A0)break;G.th.push(q);st=play(G)}if(!far){G.at=tick();G.by=DEV}alt=0;mul='S';tot='';const e=st.ev,pl=evp(e),col=COL[G.players[e.p].color],x=G.cfg.mode==='x01',W=e.w>=0?G.players[e.w]:null;snd.dart();const tip=far?'':coach(pl0,h);let to=far?0:nextUp(tip,'');
  if(e.type==='match'){flOff();if(far)RW=[],NS=[];else saveGame();const over=()=>{snd.win();confetti();say(['vm',!W?'Égalité':G.players.length===1&&RDS[G.cfg.mode]?`Terminé. ${st.score[0]} points`:e.fx&&e.fx[0]==='Shanghai'?W.name+', Shanghai !':(x&&e.tot>99?`Quelle finition, ${e.tot} ! `:'')+wins(W)+' la partie !'])},k=h.k||(routes(h.t,h.d,G.cfg.out)[0]||{r:['D20']}).r.slice(-1)[0];
@@ -1125,7 +1131,7 @@ function throwIt(h,far){
   say(['voice',e.tot],['vm',PTS[G.cfg.mode]&&!pl.bot?e.tot===180?'Le maximum !':e.tot>139?pick(['Superbe volée !','Quelle volée !','Magnifique !']):top?pick(['Belle volée !','Bien joué !','Joli !']):'':e.tot===180?'Le maximum !':''],to)}
  else if(tip)say(to);
  if(!far)keepGame(true);rGame(e.type==='dart');if(tip&&st.turn.length&&!calm()){const v=$('vol');v.classList.remove('chg');requestAnimationFrame(()=>v.classList.add('chg'))}impact(h,pl);quiet=false}
-function undo(){sure();if(!G||!G.th.length)return;if(window.speechSynthesis)speechSynthesis.cancel();if(fix>=0){fix=-1;return rGame()}
+function undo(){sure();if(!G||!G.th.length)return;hush();if(fix>=0){fix=-1;return rGame()}
  const was=st.win!==null;
  do{G.th.pop();st=play(G)}while(G.th.length&&thr().bot);
  if(was){dropGame(G.id);RW=[];NS=[];if(G.tm&&T&&G.tm.t===T.id){const i=T.res.findIndex(r=>r.g===G.id);if(i>=0){T.res.length=i;if(T.done){T.done=0;dropTour(T.id)}keepTour()}}}
@@ -1599,7 +1605,7 @@ const A={
  stop(){shut();if(!G||play(G).win!==null)return;const v=view==='partie',tm=G.tm&&T;sure();if(v)away();G=null;st=null;keepGame(true);redraw();toast(tm?'Match arrêté':'Partie arrêtée')},
  vox(){const t=(k,n,x)=>`<button class="tog vx_" data-a="pref" data-v="${k}" role="switch" aria-checked="${!!P[k]}">${OI[k]}<span>${n}<small>${x}</small></span><i></i></button>`;ask(`<h2>Ce que dit la voix</h2><div class="togs">${t('voice','Les scores','« 60 », « Trop de points »')}${t('vt','À qui de jouer','« Tom, à toi »')}${t('coach','Quoi viser','« Triple 20, double 12 »')}${t('vm','Les grands moments','« Belle volée ! »')}</div><div class="seg do"><button data-a="opts">Retour</button><button class="y" data-a="shut">Fermer</button></div>`)},
  opts(){const row=(a,o,n,v)=>`<button class="tog" data-a="${a}">${OI[o]}<span>${n}</span><small>${v}</small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`,t=(k,n)=>`<button class="tog" data-a="pref" data-v="${k}" role="switch" aria-checked="${!!P[k]}">${OI[k]}<span>${n}</span><i></i></button>`;ask(`<h2>Réglages</h2><div class="togs">${t('snd','Bruitages')}${row('vox','voice','Voix',(n=>n===4?'Tout':n?n+' sur 4':'Coupée')(VX.filter(k=>P[k]).length))}${t('fx','Animations')}${navigator.vibrate&&matchMedia('(pointer:coarse)').matches?`<button class="tog" data-a="pref" data-v="vib" role="switch" aria-checked="${P.vib!==false}">${OI.vib}<span>Vibrations</span><i></i></button>`:''}${row('amb','amb','Ambiance',AMB[P.th][0])}</div><div class="seg do"><button data-a="shut">Fermer</button></div>`)},
- pref(d){P[d.v]=d.v==='vib'?P.vib===false:!P[d.v];const vx=VX.includes(d.v);if(vx){if(window.speechSynthesis)speechSynthesis.cancel();if(P[d.v])say([1,{voice:'60',vt:'À toi de jouer',coach:'Triple 20, double 12',vm:'Belle volée !'}[d.v]])}keep();A[vx?'vox':'opts']();$('dlg').querySelector(`[data-v=${d.v}]`).focus();sndI()},
+ pref(d){P[d.v]=d.v==='vib'?P.vib===false:!P[d.v];const vx=VX.includes(d.v);if(vx){hush();if(P[d.v])say([1,{voice:'60',vt:'À toi de jouer',coach:'Il te reste 84|donc, triple 20|double 12',vm:'Belle volée !'}[d.v]])}keep();A[vx?'vox':'opts']();$('dlg').querySelector(`[data-v=${d.v}]`).focus();sndI()},
  sheet(){ask(`<h2>Feuille de marque</h2>${sheet()}<div class="seg do"><button data-a="shut">Fermer</button></div>`)},shut,
  undo,fix(d){const i=+d.v;fix=human()&&i!==fix&&st.turn[i]?i:-1;mul='S';rGame()},alt(){alt++;rGame()},input(d){P.input=d.v;tot='';keep();rGame()},
  mul(d){mul=mul===d.v?'S':d.v;rGame()},key(d){if(human())throwIt(near(mul+d.v))},miss(){if(human())throwIt({k:'M'})},swap(d){const n=NB,q=n&&n.o[d.v];sure();if(!q||!G||G.id!==n.id||G.th.length!==n.n||st.win!==null||fix>=0)return;clearTimeout(botT);G.th.pop();st=play(G);throwIt(q)},
