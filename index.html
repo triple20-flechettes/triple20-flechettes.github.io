@@ -668,6 +668,26 @@ body:has(.sh.open) #toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 14
 .kl u s{font-size:max(13px,calc(1em*var(--z,1)))}
 .kl span>i{display:flex;align-items:center;gap:6px;line-height:1.1}.kl span>i s{text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.86}.kl>div:has(span>i+u){padding-block:calc(8*var(--k))!important}.kl>div:has(span>i+u)>b{margin-block:calc(-8*var(--k))}.kl span:has(>i+u){gap:calc(2.500*var(--k))}
 @media(max-height:480px) and (orientation:landscape){.kl:has(q) u .flt{display:none}}
+
+/* tablette couchée et PC : la règle est sous le nom du jeu, à droite il n'y a plus que ce qu'on règle */
+.gc em{display:none;font-style:normal}
+@media(min-width:900px) and (min-aspect-ratio:1/1) and (min-height:640px){
+ #home{grid-template-columns:minmax(0,1fr) minmax(392px,35%)}
+ .gc small{display:none}.gc em{display:block;max-width:31em;margin-top:10px;font-size:18px;font-weight:600;line-height:1.35;text-shadow:0 1px 8px #000,0 0 2px #000;text-wrap:pretty}
+ #osh>header,#opt>.rule{display:none}#osh #opt{gap:15px;padding-bottom:4px}#opt section>h2{margin-bottom:7px;font-size:19px}#opt .seg button{min-height:42px}#opt .note{margin-top:7px;font-size:14px;line-height:1.3}#opt .outs span{min-height:38px}#opt .outs svg{height:56px;object-fit:cover}
+ .mid{gap:14px;padding:16px 20px 26px;-webkit-mask:linear-gradient(#000 calc(100% - 24px),#0000);mask:linear-gradient(#000 calc(100% - 24px),#0000)}.pan>.pri{margin:6px 20px 18px}
+ #psh{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;align-items:center}#psh>header{padding:0;margin:0 0 10px}#psh h2{font-size:23px;white-space:nowrap}#pls{display:contents}#pls>*{grid-column:1/-1}#pls>.seg:first-child{grid-column:2;margin:0 0 10px!important}#pls>.seg:first-child button{font-size:14px;padding:0 6px}
+ #pls .pl{min-height:66px;padding-block:3px 5px;margin-bottom:8px}#pls .pl.t2{padding-bottom:10px}#pls .pl .ed_{right:50px;bottom:auto;top:50%;margin-top:-17px}#pls .pl .sw{padding-right:92px;width:min(calc(42% + 92px),300px)}#pls .pl .x{align-self:center;margin-top:0}#pls .pl .sw::before{right:80px}
+}
+/* fenêtre des jeux : l'affiche, la règle et le bouton forment la fiche du jeu, à droite */
+.pvh{display:contents}
+@media(min-width:900px) and (min-aspect-ratio:1/1) and (min-height:640px){
+ #gsh{width:min(1120px,96vw);max-height:96vh;grid-template:auto minmax(0,1fr) auto/minmax(0,1.42fr) minmax(0,1fr);column-gap:20px}#gsh,#gsh.open{display:grid}
+ #gsh>header{grid-area:1/1/2/3}#gsh>.bx_{display:contents}#rl{grid-area:2/1/4/2;margin:2px 0 24px 24px;grid-auto-rows:1fr}#rl button{aspect-ratio:auto;height:100%}#rl i{inset:0 auto 0 50%;height:100%;translate:-50% 0}#pvi{grid-area:2/2;margin:2px 24px 0 0;border-radius:18px 18px 0 0;padding:0 20px 14px;overflow:hidden auto}#gsh>footer{grid-area:3/2;margin:0 24px 24px 0;padding:6px 20px 20px;border-radius:0 0 18px 18px;background:var(--sf);box-shadow:none}
+ #pvi{box-shadow:none}.pvh{display:flex;align-items:flex-end;height:150px;margin:0 -20px 14px;padding:0 20px 12px;background:#000 50% 45%/cover}.pvh{position:relative}.pvh::before{content:"";position:absolute;inset:0;background:linear-gradient(#0000 25%,#000c)}.pv .pvh h3{position:relative;margin:0;font-size:38px;color:#fff;text-shadow:0 2px 10px #000}[data-th=pub] .pv .pvh h3,[data-th=neon] .pv .pvh h3{font-size:32px}
+ .pv p{font-size:17px;line-height:1.42}.pv h4{font:var(--hw) 19px/1.1 var(--hd);margin:16px 0 8px}.pv .note{font-size:15.500px}
+}
+@media(min-width:900px) and (min-aspect-ratio:1/1) and (min-height:640px) and (max-height:760px){.pvh{height:118px}#osh #opt{gap:12px}.mid{gap:10px;padding-top:12px}.pan>.pri{margin-bottom:14px}}
 /* version installée : barre du bas des iPhone, encoche en paysage */
 body{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}nav{padding-bottom:env(safe-area-inset-bottom)}#game{padding-bottom:env(safe-area-inset-bottom)}#win{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}.sh .bx_{padding-bottom:calc(26px + env(safe-area-inset-bottom))}#toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 @media(max-width:640px) and (min-height:481px){dialog:not(:has(input)){padding-bottom:calc(22px + env(safe-area-inset-bottom))}dialog:has(.kit){padding-bottom:calc(14px + env(safe-area-inset-bottom))}dialog .kit{max-height:calc(86vh - 40px - env(safe-area-inset-bottom))}}
@@ -1001,7 +1021,7 @@ let games=[], online=false, liveDoc=null, dbase=null, botT=0, busy=false, dirty=
 const NK=[...Object.keys(zero()),'color','bot','legs','sc','st','i0','sk'],safeP=p=>{const o={...p,name:String(p.name||'Joueur').slice(0,40)};for(const k of NK)if(o[k]!==undefined)o[k]=+o[k]||0;if(!COL[o.color])o.color=0;if(o.sk!==undefined&&!SK[o.sk])o.sk=0;if(Array.isArray(o.mem))o.mem=o.mem.map(safeP);else delete o.mem;return o};
 const safeG=g=>MO[g.mode]&&Array.isArray(g.players)?{...g,at:+g.at||0,win:+g.win,legs:+g.legs||1,start:+g.start||0,rounds:+g.rounds||0,v:typeof g.v==='string'?g.v:'',players:g.players.map(safeP)}:null;
 const safeT=t=>Array.isArray(t.players)&&t.players[t.champ]?{...t,at:+t.at||0,players:t.players.map(safeP)}:null;
-const APPLI=!!document.querySelector('link[rel=manifest]'),VER='6b50094d69',VERD='30 décembre 2026';
+const APPLI=!!document.querySelector('link[rel=manifest]'),VER='82c9089097',VERD='30 décembre 2026';
 const setGames=g=>{games=g;TC=CC=null;LS.set('games',games)}, setTours=t=>{tours=t;TC=null;LS.set('tours',tours)};
 const people=g=>g.players.flatMap((p,i)=>p.mem?p.mem.map(q=>({...q,i,team:p.name})):[{...p,i}]);
 const known=()=>{const m={};games.forEach(g=>people(g).forEach(p=>{if(!p.bot&&!(p.name in m))m[p.name]=p.color}));return m};
@@ -1300,7 +1320,7 @@ function pickH(){const k=PV,e=$('pvi');e.style.minHeight='';let h=0;for(const m 
 function rPick(){const{m,v}=PV,q=VAR[m];
  put('rl',GK.map((k,i)=>`<button data-a="pv" data-v="${k}"><i style="background-image:url(${img('jeux')});background-position:${i%3*50}% ${(i/3|0)*50}%"></i><b>${k==='x01'?S.start:MO[k].n}</b></button>`).join(''));
  $('rl').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===m));
- put('pvi',`<h3>${m==='x01'?S.start:MO[m].n}</h3><p>${m==='x01'?'Chacun part du même score, de 101 à 1001, et descend à zéro pile. Si tu dépasses, ton tour est annulé.':MO[m].r}</p>`+(q?`<h4>${q.t}</h4><div class="seg">${q.o.map(([a,t])=>`<button data-a="pvv" data-v="${a}" aria-pressed="${a==v}">${t}</button>`).join('')}</div><p class="note">${(q.o.find(o=>o[0]==v)||q.o[0])[2]}</p>`:''))}
+ put('pvi',`<div class="pvh"${wide()?` style="background-image:url(${img('p_'+m)})"`:''}><h3>${m==='x01'?S.start:MO[m].n}</h3></div><p>${m==='x01'?'Chacun part du même score, de 101 à 1001, et descend à zéro pile. Si tu dépasses, ton tour est annulé.':MO[m].r}</p>`+(q?`<h4>${q.t}</h4><div class="seg">${q.o.map(([a,t])=>`<button data-a="pvv" data-v="${a}" aria-pressed="${a==v}">${t}</button>`).join('')}</div><p class="note">${(q.o.find(o=>o[0]==v)||q.o[0])[2]}</p>`:''))}
 /* carrousel des jeux : l'affiche arrêtée au centre est le jeu choisi */
 let glT=0,glTo=-1;
 function toCard(i,soft){const g=$('gl'),w=g.clientWidth;if(!w)return;glTo=i;const c=g.children[i];if(c)[i-1,i,i+1].forEach(k=>{const m=g.children[k]&&g.children[k].querySelector('img');if(m)m.loading='eager'});
@@ -1315,8 +1335,8 @@ let shOn=null;function sheetOn(id){if(shOn){$(shOn).classList.remove('open');$(s
 function rHome(){
  const far=G&&G.by&&G.by!==DEV,on=G&&(G.th.length||far)&&play(G),go=on&&on.win===null;$('resume').hidden=!go;
  if(go)put('resume',`<div><b>${far?'<i class="liv"></i>Sur ton autre appareil':'Partie en cours'}</b><br>${G.players.map((p,i)=>esc(p.name)+(on.score&&G.cfg.mode!=='cricket'?' '+on.score[i]:'')).join(', ')}</div><button data-a="resume">${far?'Suivre':'Reprendre'}</button><button class="rx" data-a="ends" aria-label="${stopLb()}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`);
- const m=S.mode;if(!$('gl').children.length)$('gl').innerHTML=GK.map((k,i)=>`<button class="gc ${MO[k].n.length>9?'big_':''}" data-a="card" data-v="${k}" tabindex="-1"><img src="${img('p_'+k)}" alt="" width="1080" height="1080" loading="${Math.abs(i-GK.indexOf(m))<2?'eager':'lazy'}" decoding="async"><span><b>${MO[k].n}</b><small>${MO[k].s}</small></span></button>`).join('');
- $('gl').querySelector('b').textContent=S.start;
+ const m=S.mode;if(!$('gl').children.length)$('gl').innerHTML=GK.map((k,i)=>`<button class="gc ${MO[k].n.length>9?'big_':''}" data-a="card" data-v="${k}" tabindex="-1"><img src="${img('p_'+k)}" alt="" width="1080" height="1080" loading="${Math.abs(i-GK.indexOf(m))<2?'eager':'lazy'}" decoding="async"><span><b>${MO[k].n}</b><small>${MO[k].s}</small><em>${MO[k].r}</em></span></button>`).join('');
+ $('gl').querySelector('b').textContent=S.start;{const hc=S.hc&&!S.tm&&S.players.length>1;$('gl').querySelector('em').textContent=hc?'Chacun part de son propre score et descend à zéro pile.':MO.x01.r}
  if(shOn!=='gsh')PV=pvOf(m);rPick();
  const L=LEGS.includes(m)?blk('Manches pour gagner',seg('legs',[1,2,3,4,5,7].map(n=>[n,n]),S.legs,'six')):'';
  $('oh').textContent=cut(m);put('tlr',`${TUNE}<span><b>${RSUM[m]()}</b><small>${LEGS.includes(m)?S.legs+(S.legs>1?' manches':' manche'):'règle du jeu'}</small></span>`);
