@@ -688,6 +688,12 @@ body:has(.sh.open) #toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 14
  .pv p{font-size:17px;line-height:1.42}.pv h4{font:var(--hw) 19px/1.1 var(--hd);margin:16px 0 8px}.pv .note{font-size:15.500px}
 }
 @media(min-width:900px) and (min-aspect-ratio:1/1) and (min-height:640px) and (max-height:760px){.pvh{height:118px}#osh #opt{gap:12px}.mid{gap:10px;padding-top:12px}.pan>.pri{margin-bottom:14px}}
+
+.bak .bkd{margin:-4px 0 14px;font-size:15px}.bak .bkd b{color:var(--ink,inherit);font-weight:700}.bak .bkd:empty{display:none}.nud span:first-child svg{width:30px;height:30px;color:var(--sun)}
+/* tablette couchée : la partie en cours se reprend à gauche, à côté de « Jeux » : la colonne des réglages ne bouge plus */
+@media(min-width:900px) and (min-aspect-ratio:1/1){#home{position:relative;--pw:max(380px,34%)}#resume{position:absolute;z-index:4;left:145px;bottom:14px;width:min(360px,calc(100% - var(--pw) - 165px));height:52px;padding:4px 4px 4px 16px;gap:8px;border-radius:26px}#resume button{min-height:44px;height:44px;border-radius:22px;padding:0 16px}#resume .rx{padding:0;margin-left:-2px;border-radius:50%}}
+.bak h2{padding:0}
+@media(min-width:900px) and (min-aspect-ratio:1/1) and (min-height:640px){#home{--pw:max(392px,35%)}#pls .pl.t2 .sw img{translate:14px -9px}#pls .seg+.seg+.tmh{margin-top:2px}#pls .seg+.seg{margin-bottom:8px!important}}
 /* version installée : barre du bas des iPhone, encoche en paysage */
 body{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}nav{padding-bottom:env(safe-area-inset-bottom)}#game{padding-bottom:env(safe-area-inset-bottom)}#win{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}.sh .bx_{padding-bottom:calc(26px + env(safe-area-inset-bottom))}#toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 @media(max-width:640px) and (min-height:481px){dialog:not(:has(input)){padding-bottom:calc(22px + env(safe-area-inset-bottom))}dialog:has(.kit){padding-bottom:calc(14px + env(safe-area-inset-bottom))}dialog .kit{max-height:calc(86vh - 40px - env(safe-area-inset-bottom))}}
@@ -712,7 +718,7 @@ body{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}nav{paddin
   <div class="hb"><span class="logo"><img src="icons/logo.webp" alt="" width="40" height="40">Triple 20</span><button id="amb" data-a="amb" aria-label="Changer d’ambiance"></button><button id="inst" data-a="inst" aria-label="Installer l’application" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg></button><button id="maj" data-a="maj" aria-label="Mettre à jour l’appli" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 11-2.500-5.800M20 3.500V8h-4.500"/></svg></button></div>
   <button class="arr l" data-a="slide" data-v="-1" aria-label="Jeu précédent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="arr r" data-a="slide" data-v="1" aria-label="Jeu suivant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
   <div class="row_"><button id="all" data-a="sh" data-v="gsh" aria-label="Jeux : choisir un autre jeu"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2.200"/><rect x="13" y="3" width="8" height="8" rx="2.200"/><rect x="3" y="13" width="8" height="8" rx="2.200"/><rect x="13" y="13" width="8" height="8" rx="2.200"/></svg>Jeux</button><button class="tile" id="tlr" data-a="sh" data-v="osh"></button></div></div>
- <div class="pan"><div class="mid"><div class="resume" id="resume" hidden></div>
+ <div class="pan"><div class="resume" id="resume" hidden></div><div class="mid">
    <div class="tiles"><button class="tile" id="tlp" data-a="sh" data-v="psh"></button></div>
    <section class="sh" id="osh" aria-labelledby="oh"><header><h2 id="oh"></h2><button data-a="shx">OK</button></header><div class="bx_" id="opt"></div></section>
    <section class="sh" id="psh" aria-labelledby="ph"><header><h2 id="ph">Qui joue ?</h2><button data-a="shx">OK</button></header><div class="bx_" id="pls"></div></section></div>
@@ -811,6 +817,13 @@ function setup(rem,n,o){
   for(const k of PREP){if(r.length&&val(k)>val(r[r.length-1]))continue;if(left-val(k)>=low)go(left-val(k),d-1,[...r,k],c+cost(k))}};
  go(rem,n,[],0);return pmemo[id]=best}
 
+/* ---------- français : un nom d'équipe garde son article et ses accords dans une phrase ---------- */
+const many=q=>!!q.mem&&/^les | et /i.test(q.name), dans=q=>q.mem?q.name.replace(/^(les |le |la |l[’'])/i,a=>a.toLowerCase()):q.name;
+const noms=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' et '+L[L.length-1];
+/* « aux Rouges », « au Club », « à Tom et Emma », « aux Rouges et à Tom » */
+const aux=L=>{const T=L.map(dans),f=(n,q)=>q.mem&&/^les /.test(n)?'aux '+n.slice(4):q.mem&&/^le /.test(n)?'au '+n.slice(3):'à '+n;return L.some(q=>q.mem&&/^les? /i.test(q.name))?noms(T.map((n,i)=>f(n,L[i]))):'à '+noms(T)};
+const pts_=n=>n+(Math.abs(n)>1?' points':' point');
+
 /* ---------- moteur : tout se rejoue depuis la liste des lancers ---------- */
 const CN=[20,19,18,17,16,15,25], HALF=[15,16,'D',17,18,'T',19,20,25];
 const RDS={shanghai:7,half:9,countup:8,bob:21,co:8}, PTS={x01:1,countup:1};
@@ -875,8 +888,8 @@ function play(g){
   }else if(m==='killer'){
    const j=(c.kz==='all'?k!=='M':k[0]==='D')?g.players.findIndex(q=>q.num===n):-1;let fx=null;
    const lose=i=>{s.score[i]--;if(s.score[i]<=0)s.out[i]=true};
-   if(j===p){if(!s.kil[p]){s.kil[p]=true;t.ok++;fx=['Killer','Tu peux attaquer',1]}else{lose(p);fx=[s.out[p]?'Éliminé':'Aïe',s.out[p]?'Par son propre numéro':'Ton numéro : une vie en moins',-1]}}
-   else if(j>=0&&s.kil[p]&&!s.out[j]){lose(j);t.ok++;s.tt++;fx=[s.out[j]?'Éliminé':'Touché',s.out[j]?g.players[j].name+' quitte la partie':g.players[j].name+' perd une vie',1]}
+   if(j===p){if(!s.kil[p]){s.kil[p]=true;t.ok++;fx=['Killer','Tu peux attaquer',1]}else{lose(p);fx=[s.out[p]?'Hors jeu':'Aïe',s.out[p]?'Par son propre numéro':'Ton numéro : une vie en moins',-1]}}
+   else if(j>=0&&s.kil[p]&&!s.out[j]){lose(j);t.ok++;s.tt++;const q=g.players[j],z=many(q);fx=[s.out[j]?'Hors jeu':'Touché',q.name+(s.out[j]?z?' quittent la partie':' quitte la partie':z?' perdent une vie':' perd une vie'),1]}
    s.ev.fx=fx;const al=alive();
    if(al.length===1)end(s.tt,{won:al[0],fx});else if(s.out[p]||third)end(s.tt,{fx,big:s.tt?'−'+s.tt:'0',small:s.tt?(s.tt>1?'vies prises':'vie prise'):s.kil[p]?'Personne n’est touché':'Pas encore Killer'})
   }else if(m==='shanghai'){
@@ -901,7 +914,6 @@ function cricketAim(s,cv){const p=s.cur,o=s.score.filter((_,j)=>j!==p),behind=o.
  const thief=n=>cv==='no'?-1:s.mk.findIndex((q,j)=>j!==p&&q[CN.indexOf(n)]>=3),pts=(behind&&live.length>0)||!todo.length,n=(pts?live[0]:behind?todo[0]:todo.find(q=>thief(q)>=0)||todo[0])||20;
  const i=CN.indexOf(n),J=s.mk.map((_,j)=>j).filter(j=>j!==p);
  return{k:n===25?'D25':'T'+n,pts,n,by:pts?-1:thief(n),left:pts?0:3-s.mk[p][i],to:pts?J.filter(j=>s.mk[j][i]<3):[],from:pts||cv==='no'?[]:J.filter(j=>s.mk[j][i]>=3)}}
-const noms=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' et '+L[L.length-1];
 /* touches utiles du pavé : n = numéros (avec Simple, Double, Triple si m), k = cases directes */
 function pads(s,c,pl){const m=c.mode,p=s.cur,all=Array.from({length:20},(_,i)=>i+1),sdt=n=>n===25?['S25','D25']:['S'+n,'D'+n,'T'+n];
  if(m==='cricket')return{m:1,n:[15,16,17,18,19,20,25],dead:CN.filter((n,i)=>s.mk[p][i]>=3&&(c.cv==='no'||!s.mk.some((q,j)=>j!==p&&q[i]<3)))};
@@ -911,13 +923,13 @@ function pads(s,c,pl){const m=c.mode,p=s.cur,all=Array.from({length:20},(_,i)=>i
  return{m:1,n:[...all,25]}}
 /* que viser : ways = suites conseillées, zone = cases éclairées, chip = texte à la place de la case */
 function advice(s,c,pl){if(s.win!==null)return{ways:[['D20']],lab:['Partie terminée','']};const left=3-s.turn.length,m=c.mode,p=s.cur;
- if(m==='cricket'){const a=cricketAim(s,c.cv),court=L=>{const t=noms(L.map(i=>pl?pl[i].name:'?'));return t.length<17||L.length<2?t:L.length+' joueurs'};return{ways:[[a.k]],lab:a.pts?[c.cv==='cut'?'Donne des points':'Marque des points',(c.cv==='cut'?`à ${court(a.to)}, `:'')+'sur le '+(a.n===25?'bull':a.n)]:['Ferme le '+(a.n===25?'bull':a.n),a.from.length?c.cv==='cut'?`sinon ${court(a.from)} te ${a.from.length>1?'mettent':'met'} des points`:`${court(a.from)} y marque${a.from.length>1?'nt':''} des points`:`encore ${a.left} touche${a.left>1?'s':''}`],aim:a}}
+ if(m==='cricket'){const a=cricketAim(s,c.cv),Q=L=>L.map(i=>pl?pl[i]:{name:'?'}),eq=pl&&pl.some(q=>q.mem)?' équipes':' joueurs',court=(L,t,z=17)=>t.length<z||L.length<2?t:L.length+eq,qui=L=>court(L,noms(Q(L).map(dans))),pl_=L=>L.length>1||many(Q(L)[0]),haut=t=>t[0].toUpperCase()+t.slice(1);return{ways:[[a.k]],lab:a.pts?[c.cv==='cut'?'Donne des points':'Marque des points',(c.cv==='cut'?(t=>/^\d/.test(t)?'à '+t:t)(court(a.to,aux(Q(a.to)),19))+', ':'')+'sur le '+(a.n===25?'bull':a.n)]:['Ferme le '+(a.n===25?'bull':a.n),a.from.length?c.cv==='cut'?`sinon ${qui(a.from)} te ${pl_(a.from)?'mettent':'met'} des points`:`${haut(qui(a.from))} y marque${pl_(a.from)?'nt':''} des points`:`encore ${a.left} touche${a.left>1?'s':''}`],aim:a}}
  if(m==='countup')return{ways:[['T20'],['T19'],['T18']],lab:['À viser','le plus gros score']};
  if(m==='clock'){const n=s.score[p];return n>20?{ways:[['D25']],zone:['S25','D25'],chip:['Bull','le vert compte aussi'],lab:['Pour gagner','touche le bull']}:{ways:[[(c.jump?'T':'S')+n]],zone:['W'+n],chip:[n,c.jump?'triple = +3':'au choix'],lab:['Touche le '+n,c.jump?'double : +2, triple : +3':'simple, double ou triple']}}
  if(m==='killer'){const z=c.kz==='all',a=n=>(z?'S':'D')+n,Z=n=>z?'W'+n:'D'+n;
   if(!s.kil[p])return{ways:[[a(pl[p].num)]],zone:[Z(pl[p].num)],chip:[a(pl[p].num).replace('S',''),z?'ta case':'ton double'],lab:['Deviens Killer',z?'touche ta case':'touche ton double']};
   const o=pl.map((q,i)=>i).filter(i=>i!==p&&!s.out[i]).sort((x,y)=>s.score[y]-s.score[x]);
-  return{ways:o.map(i=>[a(pl[i].num)]),zone:o.map(i=>Z(pl[i].num)),chips:o.map(i=>[a(pl[i].num).replace('S',''),z?'case':'double']),labs:o.map(i=>['Attaque '+pl[i].name,s.score[i]>1?`${s.score[i]} vies`:'dernière vie !'])}}
+  return{ways:o.map(i=>[a(pl[i].num)]),zone:o.map(i=>Z(pl[i].num)),chips:o.map(i=>[a(pl[i].num).replace('S',''),z?'case':'double']),labs:o.map(i=>['Attaque '+dans(pl[i]),s.score[i]>1?`${s.score[i]} vies`:'dernière vie !'])}}
  if(m==='shanghai'){const n=target(c,s.round),miss=['T','D','S'].filter(k=>!s.kinds.includes(k)),ok=miss.length<=left;
   return{ways:[ok?miss.map(k=>k+n):['T'+n]],zone:['W'+n],lab:ok?['Seul le '+n+' compte','les trois = Shanghai']:['Seul le '+n+' compte',`le triple vaut ${3*n}`]}}
  if(m==='half'){const T=target(c,s.round),safe=s.tt>0;return T==='D'||T==='T'?{ways:[[T+'20'],[T==='D'?'D16':'T19']],zone:ORD.map(n=>T+n),lab:[T==='D'?'Un double':'Un triple',safe?'score sauvé, continue':'n’importe lequel']}:
@@ -1021,7 +1033,7 @@ let games=[], online=false, liveDoc=null, dbase=null, botT=0, busy=false, dirty=
 const NK=[...Object.keys(zero()),'color','bot','legs','sc','st','i0','sk'],safeP=p=>{const o={...p,name:String(p.name||'Joueur').slice(0,40)};for(const k of NK)if(o[k]!==undefined)o[k]=+o[k]||0;if(!COL[o.color])o.color=0;if(o.sk!==undefined&&!SK[o.sk])o.sk=0;if(Array.isArray(o.mem))o.mem=o.mem.map(safeP);else delete o.mem;return o};
 const safeG=g=>MO[g.mode]&&Array.isArray(g.players)?{...g,at:+g.at||0,win:+g.win,legs:+g.legs||1,start:+g.start||0,rounds:+g.rounds||0,v:typeof g.v==='string'?g.v:'',players:g.players.map(safeP)}:null;
 const safeT=t=>Array.isArray(t.players)&&t.players[t.champ]?{...t,at:+t.at||0,players:t.players.map(safeP)}:null;
-const APPLI=!!document.querySelector('link[rel=manifest]'),VER='82c9089097',VERD='30 décembre 2026';
+const APPLI=!!document.querySelector('link[rel=manifest]'),VER='0603074ddd',VERD='31 décembre 2026';
 const setGames=g=>{games=g;TC=CC=null;LS.set('games',games)}, setTours=t=>{tours=t;TC=null;LS.set('tours',tours)};
 const people=g=>g.players.flatMap((p,i)=>p.mem?p.mem.map(q=>({...q,i,team:p.name})):[{...p,i}]);
 const known=()=>{const m={};games.forEach(g=>people(g).forEach(p=>{if(!p.bot&&!(p.name in m))m[p.name]=p.color}));return m};
@@ -1114,7 +1126,7 @@ function record(){const s=st,c=G.cfg,hits=G.players.map(q=>(q.mem||[0]).map(()=>
  const r={id:G.id,at:Date.now(),mode:c.mode,start:c.start||0,out:c.out||'',legs:c.legs||1,win:s.win,p:1,
  players:G.players.map((q,i)=>({name:q.name,color:q.color,bot:q.bot,st:q.st,sk:q.sk||0,i0:s.i0[i],legs:s.legs[i],sc:s.score[i],h:q.mem?'':hits[i][0].join(';'),z:q.mem?'':zs(cs[i][0]),...s.st[i],...(q.mem?{mem:q.mem.map((m,j)=>({name:m.name,color:m.color,bot:m.bot,sk:m.sk||0,h:hits[i][j].join(';'),z:zs(cs[i][j]),...s.ms[i][j]}))}:{})}))};
  if(c.day)r.day=c.day;if(c.rounds)r.rounds=c.rounds;if(c.cv)r.cv=c.cv;const v=s.all.map(a=>[a.leg,a.p,a.bust?'b':a.tot,a.sc[a.p],...(c.mode==='cricket'?[a.rem]:[])].join(':')).join(';');if(v.length<9000)r.v=v;return r}
-function saveGame(){if(games.some(g=>g.id===G.id))return;const r=record(),before=clean(tally());setGames([r,...games]);push(r);
+function saveGame(){if(games.some(g=>g.id===G.id))return;const r=record(),before=clean(tally());setGames([r,...games]);push(r);remind();
  if(G.tm&&T&&G.tm.t===T.id){T.res.push({id:G.tm.i,w:[G.tm.a,G.tm.b][st.win],s:st.legs.slice(),g:G.id});forward()}
  RW=people(r).flatMap(p=>p.bot?[]:gains(before[p.name],tally()[p.name],p,r));
  NS=SK.flatMap((_,i)=>{const w=people(r).filter(p=>!p.bot&&skOk(tally()[p.name],i)&&!skOk(before[p.name],i));return w.length?[{i,w}]:[]}).reverse()}
@@ -1169,7 +1181,7 @@ function units(){const n=names(S.players);return Array.from({length:S.nt},(_,k)=
 const cutn=n=>n.length<=9?n:n.slice(0,8).trim()+'.', pair=(a,b)=>unit([a,b],a.name.length+b.name.length<=18?a.name+' et '+b.name:cutn(a.name)+' et '+cutn(b.name));
 /* la personne qui lance, seule ou au nom de son équipe */
 const thr=()=>{const q=cur();return q.mem?q.mem[st.who]:q}, evp=e=>{const q=G.players[e.p];return q.mem?q.mem[e.m]:q};
-const wins=q=>q.name+(q.mem&&/^les | et /i.test(q.name)?' gagnent':' gagne');
+const wins=q=>q.name+(many(q)?' gagnent':' gagne');
 const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const HC=[0,1,2,3,4,5,6], hst=(k,s=S.start)=>s-Math.round(s*k/100)*10;
 /* départs équilibrés d'après les moyennes déjà connues */
@@ -1196,30 +1208,30 @@ function coach(old,h){const q=plan();if(!q)return'';const{a,w}=q,m=G.cfg.mode,s=
  if(m==='x01'||m==='co'){const rem=m==='co'?s.rem:s.score[s.cur],left=`il te reste ${rem}|donc, `;if(had&&old.a.fin&&old.sc===rem&&old.w[0]===w[0])return'';
   if(a.entry)return fresh?'commence par un double':'';
   if(a.fin)return had&&old.a.fin&&old.w[0]===h.k&&old.w.slice(1).join()===w.join()?'':left+L;
-  return had&&old.a.fin&&a.leave?left+`vise ${L}|pour laisser ${a.leave}`:''}
+  return had&&old.a.fin&&a.leave?left+`vise ${L.replace(/^bull/,'le bull')}|pour laisser ${a.leave}`:''}
  if(had&&old.a.lab&&a.lab&&m==='cricket'&&old.a.aim.n===a.aim.n&&old.a.aim.pts===a.aim.pts)return'';
- if(m==='cricket'){const z=a.aim,n=z.n===25?'bull':z.n;const N=L=>noms(L.map(i=>G.players[i].name)),F=z.from,many=F.length>1||F.length&&G.players[F[0]].mem;
-  return z.pts?`${G.cfg.cv==='cut'?'donne des points à '+N(z.to):'marque des points'} sur le ${n}`:`ferme le ${n}, `+(F.length?G.cfg.cv==='cut'?`sinon ${N(F)} te ${many?'mettent':'met'} des points`:`${N(F)} y marque${many?'nt':''} des points`:a.lab[1].replace(' 1 ',' une '))}
+ if(m==='cricket'){const z=a.aim,n=z.n===25?'bull':z.n;const Q=L=>L.map(i=>G.players[i]),N=L=>noms(Q(L).map(dans)),F=z.from,pl=F.length>1||F.length&&many(G.players[F[0]]);
+  return z.pts?`${G.cfg.cv==='cut'?'donne des points '+aux(Q(z.to)):'marque des points'} sur le ${n}`:`ferme le ${n}, `+(F.length?G.cfg.cv==='cut'?`sinon ${N(F)} te ${pl?'mettent':'met'} des points`:`${N(F)} y marque${pl?'nt':''} des points`:a.lab[1].replace(' 1 ',' une '))}
  if(m==='clock')return had&&old.w[0]===w[0]?'':fresh?s.score[s.cur]>20?'touche le bull pour gagner':'touche le '+s.score[s.cur]:s.score[s.cur]>20?'le bull pour gagner':'le '+s.score[s.cur];
  if(m==='killer'){const t=s.kil[s.cur],o=t?a.labs[alt%a.labs.length][0]:'';return had&&old.w[0]===w[0]&&!!old.a.labs===!!a.labs?'':(t?o+', ':'')+(G.cfg.kz==='all'?'touche le '+num(w[0]):sayK(w[0]))+(t?'':' pour devenir Killer')}
  if(!fresh||m==='countup')return'';
- return(m==='bob'?sayK(w[0]):m==='half'?a.lab[0].toLowerCase():'le '+num(w[0]))}
+ return(m==='bob'?sayK(w[0]).replace(/^bull/,'le bull'):m==='half'?a.lab[0].toLowerCase():'le '+num(w[0]))}
 /* qui joue, et ce qu'il doit viser */
 function nextUp(tip,left){const fresh=!st.turn.length&&st.win===null&&!thr().bot;return P.vt&&fresh&&G.players.length+(cur().mem?1:0)>1?[1,thr().name+', '+(tip||left||'à toi')]:['coach',tip]}
 function throwIt(h,far){
  if(!G||st.win!==null)return;sure();sweep();quiet=!!far;if(!far&&!thr().bot)hush();
  const pl0=!far&&fix<0?plan():null,R=fix<0?[]:st.turn.slice(fix+1),A0=st.at;if(fix>=0){G.th.length=A0+fix;fix=-1;if(rv){const w=rv.was;rv=null;if(w)unwin()}}
  G.th.push(h);st=play(G);for(const q of R){if(st.win!==null||st.at!==A0)break;G.th.push(q);st=play(G)}if(!far){G.at=tick();G.by=DEV}alt=0;mul='S';tot='';const e=st.ev,pl=evp(e),col=COL[G.players[e.p].color],x=G.cfg.mode==='x01',W=e.w>=0?G.players[e.w]:null;snd.dart();const tip=far?'':coach(pl0,h);let to=far?0:nextUp(tip,'');
- if(e.type==='match'){flOff();if(far)RW=[],NS=[];else saveGame();const over=()=>{snd.win();confetti();say(['vm',!W?'Égalité':G.players.length===1&&RDS[G.cfg.mode]?`Terminé. ${st.score[0]} points`:e.fx&&e.fx[0]==='Shanghai'?W.name+', Shanghai !':(x&&e.tot>99?`Quelle finition, ${e.tot} ! `:'')+wins(W)+' la partie !'])},k=h.k||(routes(h.t,h.d,G.cfg.out)[0]||{r:['D20']}).r.slice(-1)[0];
+ if(e.type==='match'){flOff();if(far)RW=[],NS=[];else saveGame();const over=()=>{snd.win();confetti();say(['vm',!W?'Égalité':G.players.length===1&&RDS[G.cfg.mode]?`Terminé. ${pts_(st.score[0])}`:e.fx&&e.fx[0]==='Shanghai'?W.name+', Shanghai !':(x&&e.tot>99?`Quelle finition, ${e.tot} ! `:'')+wins(W)+' la partie !'])},k=h.k||(routes(h.t,h.d,G.cfg.out)[0]||{r:['D20']}).r.slice(-1)[0];
   if(!calm()&&W&&k!=='M'&&(!RDS[G.cfg.mode]||e.fx)){const[X,Y]=h.x===undefined?mid(k):[h.x,h.y];cine(k,X,Y,pl,()=>{if(view==='partie'&&G&&st.win!==null){rGame();over()}})}else over()}
- else if(e.type==='leg'){flash('Gagné','Manche pour '+W.name,COL[W.color],true);snd.win();confetti();say(['vm','Manche pour '+W.name],to)}
+ else if(e.type==='leg'){flash('Gagné','Manche pour '+dans(W),COL[W.color],true);snd.win();confetti();say(['vm','Manche pour '+dans(W)],to)}
  else if(e.fx){flash(e.fx[0],e.fx[1],col);if(e.fx[2]<0)jolt($('game'),8,380);snd[e.fx[2]>0?'good':'bust']();say(['vm',e.fx[0]+'. '+e.fx[1]],to)}
  else if(e.type==='bust'){flash('Trop haut','Retour à '+st.score[e.p],col);jolt($('game'),10,420);snd.bust();say(['voice','Trop de points. Retour à '+st.score[e.p]],to)}
  else if(e.type==='turn'&&e.big!==undefined){const bad=/^(Moitié|Raté|−)/.test(e.big);if(!(G.cfg.mode==='killer'&&!e.tot)){flash(e.big,e.small||pl.name,col,false,true);if(bad&&e.big!=='−'+e.tot)snd.bust();else if(e.tot&&G.cfg.mode==='co')snd.good()}
   say(['voice',G.cfg.mode==='killer'&&e.tot?`${e.tot>1?e.tot:'Une'} ${e.small}`:[e.big==='0'?'':minus(e.big),e.small&&!(G.cfg.mode==='clock'&&(tip||P.vt))?e.small:''].filter(Boolean).join('. ')],to)}
  else if(e.type==='turn'){const top=PTS[G.cfg.mode]&&e.tot>=100;
   /* coupe-gorge : les points vont aux autres, on dit à qui */
-  let dit=e.tot||PTS[G.cfg.mode]?e.tot:'',qui='';if(e.tot&&G.cfg.cv==='cut'&&G.cfg.mode==='cricket'){const b=play({...G,th:G.th.slice(0,A0)}).score,M=new Map();st.score.forEach((v,i)=>{const d=v-b[i];if(d>0)M.set(d,[...M.get(d)||[],G.players[i].name])});dit=[...M].map(([d,L])=>`${d} points pour ${noms(L)}`).join(', ');if(M.size===1){qui='pour '+noms([...M][0][1]);if(qui.length>24)qui=''}}
+  let dit=e.tot||PTS[G.cfg.mode]?e.tot:'',qui='';if(e.tot&&G.cfg.cv==='cut'&&G.cfg.mode==='cricket'){const b=play({...G,th:G.th.slice(0,A0)}).score,M=new Map();st.score.forEach((v,i)=>{const d=v-b[i];if(d>0)M.set(d,[...M.get(d)||[],dans(G.players[i])])});dit=[...M].map(([d,L])=>`${pts_(d)} pour ${noms(L)}`).join(', ');if(M.size===1){qui='pour '+noms([...M][0][1]);if(qui.length>24)qui=''}}
   flash(e.tot,e.tot===180?'Le maximum !':qui||pl.name,col,e.tot===180,!top);if(top)snd[e.tot===180?'max':'good']();if(e.tot===180)confetti();else if(top)confetti(true);
   const nx=st.score[st.cur],f=x&&!thr().bot&&st.open[st.cur]&&routes(nx,3,G.cfg.out).length;
   if(f&&!tip&&P.voice)to=P.vt?nextUp('','il te reste '+nx):[1,'il te reste '+nx];
@@ -1363,7 +1375,7 @@ const hole=k=>{const c=r=>`M${-r} 0A${r} ${r} 0 0 1 ${r} 0A${r} ${r} 0 0 1 ${-r}
 const heart=on=>`<svg viewBox="0 0 24 22" class="${on?'':'no'}"><path d="M12 21C5 15 1 11.500 1 7a5.800 5.800 0 0111-2.600A5.800 5.800 0 0123 7c0 4.500-4 8-11 14z"/></svg>`;
 function sub(s,p,c,me){const m=c.mode,R=rounds(c),last=s.last[p]===null?(s.log.length||s.turn.length?'Première volée':'À toi de commencer'):s.last[p]==='bust'?'Dernière : trop haut':'Dernière : '+s.last[p];
  if(m==='x01')return(s.open[p]?me.darts?`Moyenne ${avg(me)}<br>`:'':'Double pour entrer<br>')+last;
- if(m==='clock')return`${s.score[p]-1} case${s.score[p]>2?'s':''} sur 21<br>`+(me.darts?`${me.darts} fléchettes lancées`:last);
+ if(m==='clock')return`${s.score[p]-1} case${s.score[p]>2?'s':''} sur 21<br>`+(me.darts?`${me.darts} fléchette${me.darts>1?'s lancées':' lancée'}`:last);
  const t=R&&s.round>R?'Prolongation':({half:'Tour',bob:'Cible',co:'Finition',shanghai:'Tour',countup:'Volée'}[m]+` ${s.round} sur ${R}`);
  return t+'<br>'+(m==='co'?`${s.score[p]} point${s.score[p]>1?'s':''}, ${me.ok} réussie${me.ok>1?'s':''}`:m==='countup'&&me.darts?'Moyenne '+avg(me):(m==='bob'||m==='half')&&me.darts?pct(me.ok,me.darts)+' de réussite':last)}
 function steps(s,p,c){const m=c.mode,n=m==='clock'?21:rounds(c);if(!n||n>21)return'';return`<div class="stp" aria-hidden="true">${Array.from({length:n},(_,i)=>{const h=s.hist[p][i],k=m==='clock'?(i<s.score[p]-1?'ok':i===s.score[p]-1?'at':''):h===true?'ok':h===false?'ko':i===s.round-1?'at':'';return`<i class="${k}"></i>`}).join('')}</div>`}
@@ -1376,13 +1388,13 @@ function rGame(anim){
  const tq=pl.mem?s.win===null?thr():pl.mem[0]:pl,eq=!!pl.mem&&s.win===null;
  {const L=c.legs>1?`, manche ${s.leg}`:'',x01=m==='x01'&&!c.day,a=G.tm&&T&&c.legs>1?rname(G.tm.i):x01?''+c.start:titre(c),b=[eq&&(m==='cricket'&&N>5||m==='killer'&&N>4)?pl.name:'',G.tm&&T&&c.legs<2?rname(G.tm.i):'',x01&&!(G.tm&&T&&c.legs>1)?'fin '+OUT[c.out]:''].filter(Boolean);put('info',`<b>${esc(a+L)}</b>${b.map(q=>`<small>${esc(q)}</small>`).join('')}`)}
  $('game').classList.toggle('fixing',fix>=0);$('game').classList.toggle('rv',!!rv);$('undo').disabled=!G.th.length;$('undo').style.opacity=G.th.length?1:.45;sndI();
- const pip=i=>c.legs>1?`<span class="pips" aria-label="${s.legs[i]} manches gagnées">${Array.from({length:c.legs},(_,k)=>`<i${k<s.legs[i]?' class="w"':''}></i>`).join('')}</span>`:'';
+ const pip=i=>c.legs>1?`<span class="pips" aria-label="${s.legs[i]} manche${s.legs[i]>1?'s gagnées':' gagnée'}">${Array.from({length:c.legs},(_,k)=>`<i${k<s.legs[i]?' class="w"':''}></i>`).join('')}</span>`:'';
  if(m==='cricket')put('score',`<table class="ck n${N}${pl.mem?' eq':''}"><thead><tr><th></th>${CN.map((n,j)=>`<th${N>1&&s.mk.every(q=>q[j]>2)?' class="cl"':''}>${n===25?'B':n}</th>`).join('')}<th>${c.cv==='no'?'':'Pts'}</th></tr></thead><tbody>${G.players.map((q,i)=>`<tr class="${i===p?'on':''}"><td><div>${flt(q.color)}<span>${(t=>eq&&i===p?`<u style="--z:${Math.min(1,Math.max(.66,10/tq.name.length)).toFixed(2)}">${esc(tq.name)}</u><small>${t}</small>`:t)(esc(q.mem?q.name.replace(/^Les (?=.)/,''):q.name)+(c.legs>1?' '+s.legs[i]:''))}</span></div></td>${s.mk[i].map((k,j)=>`<td${N>1&&s.mk.every(q=>q[j]>2)?' class="cl"':''}>${marks(k)}</td>`).join('')}<td>${c.cv==='no'?'':s.score[i]}</td></tr>`).join('')}</tbody></table>`);
- else if(m==='killer')put('score',`<div class="kl n${N}">${G.players.map((q,i)=>{const lm=eq&&i===p&&N<5,lg=c.legs>1?`<q aria-label="${s.legs[i]} manches gagnées">${s.legs[i]}</q>`:'';return`<div class="${i===p?'on ':''}${s.out[i]?'out':s.kil[i]?'kil':''}" style="--c:${COL[q.color]}"><b>${q.num}${s.kil[i]&&!s.out[i]?'<small>Killer</small>':''}</b><span>${lm?`<i><s>${esc(q.name)}</s>${lg}</i>`:''}<u>${flt(q.color)}${(t=>`<s style="--z:${Math.min(1,Math.max(.62,(N>4?9:c.legs>1&&!lm?8.2:11)/t.length)).toFixed(2)}">${esc(t)}</s>`)(eq&&i===p?tq.name:q.name)}${lm?'':lg}</u>${s.out[i]?'<i>Éliminé</i>':`<em aria-label="${s.score[i]} vies">${N>4&&c.lives>3?`<var>${s.score[i]}</var>${heart(1)}`:Array.from({length:c.lives||3},(_,k)=>heart(k<s.score[i])).join('')}</em>`}</span></div>`}).join('')}</div>`);
+ else if(m==='killer')put('score',`<div class="kl n${N}">${G.players.map((q,i)=>{const lm=eq&&i===p&&N<5,lg=c.legs>1?`<q aria-label="${s.legs[i]} manche${s.legs[i]>1?'s gagnées':' gagnée'}">${s.legs[i]}</q>`:'';return`<div class="${i===p?'on ':''}${s.out[i]?'out':s.kil[i]?'kil':''}" style="--c:${COL[q.color]}"><b>${q.num}${s.kil[i]&&!s.out[i]?'<small>Killer</small>':''}</b><span>${lm?`<i><s>${esc(q.name)}</s>${lg}</i>`:''}<u>${flt(q.color)}${(t=>`<s style="--z:${Math.min(1,Math.max(.62,(N>4?9:c.legs>1&&!lm?8.2:11)/t.length)).toFixed(2)}">${esc(t)}</s>`)(eq&&i===p?tq.name:q.name)}${lm?'':lg}</u>${s.out[i]?'<i>Hors jeu</i>':`<em aria-label="${s.score[i]} vie${s.score[i]>1?'s':''}">${N>4&&c.lives>3?`<var>${s.score[i]}</var>${heart(1)}`:Array.from({length:c.lives||3},(_,k)=>heart(k<s.score[i])).join('')}</em>`}</span></div>`}).join('')}</div>`);
  else{const o=G.players.map((q,i)=>i).slice(p+1).concat(G.players.map((q,i)=>i).slice(0,p)),disp=s.score.map((v,i)=>m==='clock'?(v>20?'B':v):m==='co'&&i===s.cur&&s.win===null?s.rem:v),oth=s.score.map(v=>m==='clock'?(v>20?'B':v):v);
   const same=seen.id===G.id&&seen.leg===s.leg,old=same?seen.sc:disp,turned=seen.id===G.id&&seen.p!==p;
   $('score').innerHTML=`<div class="act ${turned?'sw':''}"><div class="fig">${flip(disp[p],turned?undefined:old[p])}</div><div class="inf"><div class="hd">${flt(pl.color)}<h2${tq.name.length>9?` style="--z:${Math.max(.6,9.5/tq.name.length).toFixed(2)}"`:''}>${esc(tq.name)}</h2></div>${pip(p)}${pl.mem?`${esc(pl.name)}<br>${sub(s,p,c,me).split('<br>')[0]}`:sub(s,p,c,me)}</div></div>${steps(s,p,c)}
-  ${o.length?`<div class="oth n${o.length} ${o.length>3?'nn':''}">${o.map(i=>`<div class="${s.out[i]?'out':''}" style="--c:${COL[G.players[i].color]}">${flt(G.players[i].color)}<span${(q=>q<1?` style="--z:${Math.max(.72,q).toFixed(2)}"`:'')(o.length===3?(String(oth[i]).length>2?8:11)/G.players[i].name.length:1)}>${esc(G.players[i].name)}</span>${c.legs>1?o.length<2?pip(i):`<em aria-label="${s.legs[i]} manches gagnées">${s.legs[i]}</em>`:''}${flip(oth[i],same&&seen.p!==i?seen.sc[i]:undefined)}</div>`).join('')}</div>`:''}`;was.score=0;
+  ${o.length?`<div class="oth n${o.length} ${o.length>3?'nn':''}">${o.map(i=>`<div class="${s.out[i]?'out':''}" style="--c:${COL[G.players[i].color]}">${flt(G.players[i].color)}<span${(q=>q<1?` style="--z:${Math.max(.72,q).toFixed(2)}"`:'')(o.length===3?(String(oth[i]).length>2?8:11)/G.players[i].name.length:1)}>${esc(G.players[i].name)}</span>${c.legs>1?o.length<2?pip(i):`<em aria-label="${s.legs[i]} manche${s.legs[i]>1?'s gagnées':' gagnée'}">${s.legs[i]}</em>`:''}${flip(oth[i],same&&seen.p!==i?seen.sc[i]:undefined)}</div>`).join('')}</div>`:''}`;was.score=0;
   seen={id:G.id,leg:s.leg,p,sc:disp}}
  if(m==='x01'||m==='co')warm(c.out);
  const a=rv?{ways:[['D20']],lab:['','']}:advice(s,c,G.players),ai=alt%a.ways.length,w=a.ways[ai],lab_=a.labs?a.labs[ai]:a.lab||(a.fin?['Pour finir',w.length===1?'une fléchette suffit':`en ${w.length} fléchettes`]:['À viser',a.leave?`pour laisser ${a.leave}`:'le plus gros score']),ch=a.chips?a.chips[ai]:a.chip;
@@ -1422,12 +1434,12 @@ function tbl(r){const Q=r.players,m=r.mode,row=(t,f,no)=>{const V=Q.map(f),N=V.m
 const med=i=>`<span class="mk" style="--i:${i}"></span>`, rkb=i=>`<span class="mk rk" style="--i:${i}"></span>`, anon=n=>/^Joueur \d+$/.test(n);
 const gift=({i,w})=>`<div class="gift" style="--c:${COL[w[0].color]}"><div class="gp">${lie(w[0].color,i)}</div><div><small>Nouveau modèle</small><b>${SKN[i][0]}</b><p>${SKN[i][1]}</p></div><div class="gb_">${w.map(p=>{const on=skOf(p)===i;return`<button data-a="take" data-v="${i}" data-n="${esc(p.name)}" aria-pressed="${on}">${w.length>1?flt(p.color)+esc(p.name):on?'Adopté':'Jouer avec'}</button>`}).join('')}</div></div>`;
 function rWin(){const c=G.cfg,m=c.mode,r=record(),Q=r.players,N=Q.length,W=st.win>=0?G.players[st.win]:null,solo=N===1&&RDS[m];
- const big=!W?'Égalité !':solo?(m==='co'?`${Q[0].ok} sur ${rounds(c)}`:`${st.score[0]} points`):`${esc(wins(W))}\u00a0!`,who_=people(r).filter(p=>!p.bot&&anon(p.name));
- put('win',`<div class="w"><div class="wl"><div class="cup"><img src="${img('cup')}" alt="">${W?flt(W.color):''}</div><h1 class="${big.length>16?'lg':''}">${big}</h1>${st.ev&&st.ev.fx&&st.ev.fx[0]==='Shanghai'?'<p class="sbt">Shanghai ! Simple, double et triple dans la même volée</p>':G.tm&&T?`<p class="sbt">${rname(G.tm.i)}</p>`:solo&&m==='co'?`<p class="sbt">${st.score[0]} points</p>`:''}</div><div class="wr">
+ const big=!W?'Égalité !':solo?(m==='co'?`${Q[0].ok} sur ${rounds(c)}`:pts_(st.score[0])):`${esc(wins(W))}\u00a0!`,who_=people(r).filter(p=>!p.bot&&anon(p.name));
+ put('win',`<div class="w"><div class="wl"><div class="cup"><img src="${img('cup')}" alt="">${W?flt(W.color):''}</div><h1 class="${big.length>16?'lg':''}">${big}</h1>${st.ev&&st.ev.fx&&st.ev.fx[0]==='Shanghai'?'<p class="sbt">Shanghai ! Simple, double et triple dans la même volée</p>':G.tm&&T?`<p class="sbt">${rname(G.tm.i)}</p>`:solo&&m==='co'?`<p class="sbt">${pts_(st.score[0])}</p>`:''}</div><div class="wr">
  ${tbl(r)}
  ${NS.length?`<div class="gfs${NS.length>1?' sm':''}">${NS.slice(0,3).map(gift).join('')}</div>`:''}
  ${RW.length?`<div class="rw">${RW.slice(0,6).map((q,i)=>`<div style="--i_:${i}">${q[0]}<span><b>${q[1]}</b>${esc(q[2])}</span></div>`).join('')}</div>`:''}
- ${who_.length?`<button class="nud" data-a="named"><span>${who_.slice(0,3).map(p=>flt(p.color)).join('')}</span><span><b>Qui a joué ?</b>Mets les prénoms pour garder médailles et records.</span></button>`:''}
+ ${who_.length?`<button class="nud" data-a="named"><span>${who_.slice(0,3).map(p=>flt(p.color)).join('')}</span><span><b>Qui a joué ?</b>Mets les prénoms pour garder médailles et records.</span></button>`:BR===G.id?`<button class="nud" data-a="bsave"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.500v11M7.500 10.500L12 15l4.500-4.500M4.500 15.500V19a1.500 1.500 0 001.500 1.500h12a1.500 1.500 0 001.500-1.500v-3.500"/></svg></span><span><b>Sauvegarde tes parties</b>${bkL().at?`${since(bkL().at)} parties depuis la dernière copie.`:`${since(0)} parties jouées, aucune copie pour l’instant.`}</span></button>`:''}
  ${story(r)}${duo(r)}</div></div>
  <div class="ft">${G.tm&&T?`<button class="pri" data-a="tback">${T.done?'Voir le podium':'Retour au tournoi'}</button><div class="seg do"><button data-a="share">Partager</button><button data-a="undo" aria-label="Corriger le dernier lancer">Corriger</button></div>`:`<button class="pri" data-a="again">${N>1?'Revanche':'Rejouer'}</button><div class="seg do"><button data-a="new">Autre partie</button><button data-a="share">Partager</button><button data-a="undo" aria-label="Corriger le dernier lancer">Corriger</button></div>`}</div>`)}
 function rFin(typing){const top=F.o==='double'?170:180;if(!typing)$('frem').value=F.rem;
@@ -1526,7 +1538,7 @@ const jour=t=>{const d=dkey(new Date(t)),h=new Date();if(d===dkey(h))return'Aujo
 const et=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' et '+L[L.length-1];
 function gres(g){const w=g.players[g.win],o=g.players.filter((_,i)=>i!==g.win),p=RDS[g.mode]||g.mode==='cricket'&&g.cv!=='no';if(!w)return'';
  if(g.legs>1)return o.length===1?`${+w.legs} – ${+o[0].legs}`:`${+w.legs}<small>manches</small>`;if(g.mode==='co')return`${+w.sc}<small>points</small>`;if(p)return o.length===1?`${+w.sc} – ${+o[0].sc}`:`${+w.sc}<small>points</small>`;if(g.mode==='x01'&&w.darts)return`${avg(w)}<small>de moyenne</small>`;return w.darts?`${+w.darts}<small>fléchettes</small>`:''}
-function glist(L){let d='';return L.map(g=>{const j=jour(g.at),w=g.players[g.win],o=g.players.filter((_,i)=>i!==g.win).map(p=>esc(p.name)),h=j!==d?`<h3 class="jr">${d=j}</h3>`:'';
+function glist(L){let d='';return L.map(g=>{const j=jour(g.at),w=g.players[g.win],o=g.players.filter((_,i)=>i!==g.win).map(p=>esc(dans(p))),h=j!==d?`<h3 class="jr">${d=j}</h3>`:'';
  return`${h}<button class="gm" data-a="game" data-v="${esc(g.id)}"><span class="gi">${mode_(g.mode)}${w?flt(COL[w.color]?w.color:0):''}</span><span><b>${w?`<u>${esc(w.name)}</u>${o.length?` ${many(w)?'battent':'bat'} ${et(o)}`:''}`:'Égalité, '+et(o)}</b><small>${titre(g)}</small></span><strong>${gres(g)}</strong></button>`}).join('')}
 function extra(m){const L=m.av.slice(0,12).reverse();let h='';
  if(L.length>1){const v=L.map(q=>+q[1].toFixed(1)),lo=Math.floor(Math.min(...v)/10)*10,hi=Math.max(lo+10,Math.ceil(Math.max(...v)/10)*10);
@@ -1544,13 +1556,12 @@ document.addEventListener('keydown',e=>{const p=plotOf(e),k={ArrowLeft:-1,ArrowR
 /* ---------- le fil du match : raconté depuis les volées enregistrées ---------- */
 const STO={x01:'Points restants',cricket:'Touches utiles, sur 21',countup:'Points marqués',shanghai:'Points marqués',half:'Points',bob:'Points',co:'Points gagnés',clock:'Numéro à toucher'};
 const volleys=r=>(r.v||'').split(';').filter(Boolean).map(q=>{const[l,p,t,s,z]=q.split(':');return{l:+l||1,p:+p||0,t:t==='b'?0:+t||0,b:t==='b',s:+s||0,z:+(z===undefined?s:z)||0}}).filter(v=>r.players[v.p]);
-const many=q=>q.mem&&/^les | et /i.test(q.name);
 function lines(r,V){return r.players.map((q,p)=>({n:q.name,c:q.color,k:CH[q.color]||CREAM,v:[r.mode==='cricket'?0:q.i0||0,...V.filter(v=>v.p===p).map(v=>Math.max(0,v.s))]}))}
 function tale(r,V,L){const o=[],w=r.win,m=r.mode,W=r.players[w];
  if(W&&L.length>1&&m!=='cricket'&&V.length&&V[V.length-1].l===volleys(r).slice(-1)[0].l){const n=Math.max(...L.map(s=>s.v.length)),val=(s,i)=>s.v[Math.min(i,s.v.length-1)]*(m==='x01'?-1:1);let ld=-1,ch=0,t0=0,p=many(W);
   for(let i=1;i<n;i++){const a=L.map(s=>val(s,i)),b=Math.max(...a);if(a.filter(x=>x===b).length>1&&a[ld]===b)continue;const j=a.indexOf(b);if(j!==ld){if(ld>=0)ch++;ld=j;t0=i}}
   if(ld===w)o.push(!ch?`${W.name} ${p?'mènent':'mène'} du début à la fin.`:t0===n-1?`${W.name} ${p?'renversent':'renverse'} la partie à la toute dernière volée !`:`${W.name} ${p?'passent':'passe'} devant à la volée ${t0} et ne ${p?'lâchent':'lâche'} plus rien.`);if(ch>3)o.push(`La tête a changé ${ch} fois.`)}
- if(PTS[m]){const b=V.reduce((a,v)=>v.t>(a?a.t:59)?v:a,null);if(b)o.push(`Plus belle volée : ${b.t}${L.length>1?`, par ${r.players[b.p].name}`:''}.`)}return o.join(' ')}
+ if(PTS[m]){const b=V.reduce((a,v)=>v.t>(a?a.t:59)?v:a,null);if(b)o.push(`Plus belle volée : ${b.t}${L.length>1?`, par ${dans(r.players[b.p])}`:''}.`)}return o.join(' ')}
 function vtab(r,V){const N=r.players.length,c={},rows=[];V.forEach(v=>{const i=c[v.p]=(c[v.p]??-1)+1;(rows[i]=rows[i]||[])[v.p]=v});
  return`<div class="scroll"><table class="sheet n${N}" style="--n:${N}"><thead><tr><th></th>${r.players.map(p=>`<th style="--c:${COL[p.color]}"><span>${N<5?flt(p.color):''}<u>${esc(p.name)}</u></span></th>`).join('')}</tr></thead><tbody>${rows.map((q,i)=>`<tr><td>${i+1}</td>${Array.from({length:N},(_,p)=>`<td style="--c:${COL[r.players[p].color]}">${q[p]?`<span><i${!q[p].b&&PTS[r.mode]&&q[p].t>99?' class="hi"':''}>${q[p].b?'trop haut':q[p].t>0?'+'+q[p].t:q[p].t<0?'−'+-q[p].t:'0'}</i><b${r.mode==='x01'&&!q[p].z?' class="hi"':''}>${r.mode==='clock'&&q[p].z>20?'B':q[p].z}</b></span>`:''}</td>`).join('')}</tr>`).reverse().join('')}</tbody></table></div>`}
 let SR=null,PO=null;
@@ -1558,7 +1569,7 @@ function story(r,leg,o={}){const A_=volleys(r),legs=[...new Set(A_.map(v=>v.l))]
  const L=lines(r,V),n=Math.max(...L.map(s=>s.v.length)),m=r.mode,ok=STO[m]&&n>2,all=L.flatMap(s=>s.v),hi=m==='cricket'||m==='clock'?21:Math.max(...all),lo=m==='clock'?1:0,b=PTS[m]?V.reduce((a,v)=>v.t>(a?a.t:59)?v:a,null):null,t=o.side?'':tale(r,V,L);
  const mk=b&&!o.side?{j:b.p,i:V.filter(v=>v.p===b.p).indexOf(b)+1,v:Math.max(0,b.s),t:b.t}:null;
  return`<div class="sty${o.side?' sd':''}">${o.side?'':`<h4>${legs.length>1?`Le fil de la manche ${leg}`:'Le fil du match'}</h4>`}${legs.length>1&&!o.side?`<div class="seg">${legs.map(l=>`<button data-a="leg" data-v="${l}" aria-pressed="${l===leg}" aria-label="Manche ${l}">${legs.length>3?l:'Manche '+l}</button>`).join('')}</div>`:''}${t?`<p>${esc(t)}</p>`:''}
- ${ok?`${L.length>1?`<div class="lg">${L.map(s=>`<span><u style="background:${s.k}"></u>${flt(s.c)}${esc(s.n)}</span>`).join('')}</div>`:''}<small class="un">${STO[m]}</small>${plot(L,Array.from({length:n},(_,i)=>i?'Volée '+i:'Départ'),lo,hi,{h:o.side?120:160,mk,al:STO[m]+'. '+L.map(s=>`${s.n} finit à ${s.v[s.v.length-1]}`).join(', ')})}`:''}
+ ${ok?`${L.length>1?`<div class="lg">${L.map(s=>`<span><u style="background:${s.k}"></u>${flt(s.c)}${esc(s.n)}</span>`).join('')}</div>`:''}<small class="un">${STO[m]}</small>${plot(L,Array.from({length:n},(_,i)=>i?'Volée '+i:'Départ'),lo,hi,{h:o.side?120:160,mk,al:STO[m]+'. '+L.map(s=>`${s.n} : ${s.v[s.v.length-1]}`).join(', ')})}`:''}
  ${o.side?'':`<details><summary>Voir toutes les volées</summary>${vtab(r,V)}</details>`}</div>`}
 /* chiffres en grille pleine, sans case orpheline en dernière ligne */
 const figs=L=>{const h=L.length>3?L.slice(0,3):L,q=L.slice(h.length),c=([a,b])=>`<div><dt>${a}</dt><dd>${String(b).replace(/ (fl\.|%)$/,'<small> $1</small>')}</dd></div>`;return`<div><dl class="hi" style="--n:${h.length}">${h.map(c).join('')}</dl>${q.length?`<dl class="lo">${q.map(c).join('')}</dl>`:''}</div>`};
@@ -1571,14 +1582,14 @@ function rStats(){const M=tally(),L=Object.values(M).sort((a,b)=>b.w-a.w||b.xp-a
  const m=M[SP]||L[0],l=lv(m.xp),D=md(m),got=D.filter(q=>q.on).length,rec=[...Object.keys(REC).filter(k=>m.rec[k]!==undefined).map(k=>[k==='countup'?REC[k]:'Record '+REC[k],m.rec[k]]),...(m.clk?[['Horloge la plus rapide',m.clk+' fl.']]:[]),...(m.tit?[['Tournois gagnés',m.tit]]:[]),...(m.tr?[['Réussite pour finir',pct(m.co,m.tr)]]:[])],vs=Object.entries(m.vs).sort((a,b)=>b[1][0]+b[1][1]-a[1][0]-a[1][1]).slice(0,6);
  put('sb',`<div class="ld"><div class="hd2"><h2>Classement</h2>${ks.length>1?`<select id="rkf" aria-label="Classement par jeu"><option value="">Tous les jeux</option>${ks.map(q=>`<option value="${q}" ${q===k?'selected':''}>${MO[q].n}</option>`).join('')}</select>`:''}</div>${podium(Q.slice(0,3).map(q=>({name:q.name,color:q.color,sk:skOf(q),sub:rkv(q,k,solo)})),1,m.name)}${Q.slice(3,20).map((q,j)=>{const z=lv(q.xp),i=j+3;return`<button data-a="who" data-v="${esc(q.name)}" aria-pressed="${q===m}" style="--c:${COL[q.color]||COL[0]}"><em>${i+1}</em>${flt(COL[q.color]?q.color:0)}<span><b>${esc(q.name)}</b><small>${k?nbp(q.gm[k][0]).replace(/^u/,'U'):`${z.t}, niveau ${z.L}`}</small></span>${rkb(rki(z.t))}<strong>${rkv(q,k,solo).replace(' ','<small>')}</small></strong></button>`}).join('')}</div>
  <article class="who" style="--c:${COL[m.color]||COL[0]}">${lie(COL[m.color]?m.color:0,skOf(m),'rd')}<div class="top"><div><div class="nm_"><h3 style="--l:${Math.max(...m.name.split(/[\s-]/).map(w=>w.length))+1}">${esc(m.name)}</h3><button class="rn${anon(m.name)?' tx':''}" data-a="ren" data-v="${esc(m.name)}" aria-label="${anon(m.name)?'Mettre un prénom':'Renommer '+esc(m.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 013 0l.5.5a2.100 2.100 0 010 3L8.500 19zM14.500 6l3.500 3.500"/></svg>${anon(m.name)?'<span>Mettre un prénom</span>':''}</button></div>${m.w} victoire${m.w>1?'s':''} sur ${m.n} partie${m.n>1?'s':''}</div><div class="av">${m.xd?`<div class="fig">${avg({darts:m.xd,pts:m.xs})}</div>de moyenne`:`<div class="fig">${Math.round(m.w/m.n*100)||0}<small>%</small></div>de victoires`}</div></div>
- <div class="xp">${rkb(rki(l.t))}<span><b>${l.t}</b>Niveau ${l.L}</span><div role="img" aria-label="${Math.round(l.f*100)} % du niveau"><i style="width:${Math.max(3,l.f*100)}%"></i></div><small>Encore ${l.left} points avant le niveau ${l.L+1}.</small></div>
+ <div class="xp">${rkb(rki(l.t))}<span><b>${l.t}</b>Niveau ${l.L}</span><div role="img" aria-label="${Math.round(l.f*100)} % du niveau"><i style="width:${Math.max(3,l.f*100)}%"></i></div><small>Encore ${pts_(l.left)} avant le niveau ${l.L+1}.</small></div>
  <div class="seg wt"><button data-a="wtab" data-v="b" aria-pressed="${!WT}">Bilan</button><button data-a="wtab" data-v="c" aria-pressed="${!!WT}">Collection</button></div>
  ${WT?'':figs([['Meilleure volée',m.best],['Plus grosse finition',m.bco],['180',m.c180],['501 le plus court',m.bleg?m.bleg+' fl.':0],['Volées de 100 et plus',m.big],['Manches finies',m.co],['Shanghai réussis',m.sh],...rec,['Fléchettes lancées',m.d]].filter(q=>q[1]&&q[1]!=='–'))}
- ${WT?`<div><h4>${SKN.filter((_,i)=>skOk(m,i)).length} modèles de fléchettes sur ${SKN.length}</h4><div class="skl">${skt(m,COL[m.color]?m.color:0,skOf(m),-1,'kit')}</div></div>
+ ${WT?`<div><h4>${SKN.filter((_,i)=>skOk(m,i)).length} modèle${SKN.filter((_,i)=>skOk(m,i)).length>1?'s':''} de fléchettes sur ${SKN.length}</h4><div class="skl">${skt(m,COL[m.color]?m.color:0,skOf(m),-1,'kit')}</div></div>
  <div><h4>${got} médaille${got>1?'s':''} sur ${D.length}</h4><div class="md">${D.map((q,i)=>`<button class="${q.on?'':'no'}" data-a="med" data-v="${i}">${med(i)}${q.t}${!q.on&&q.n>1&&q.v?`<small>${q.v} sur ${q.n}</small>`:''}</button>`).join('')}</div></div>`:''}
  ${!WT&&vs.length?`<div><h4>Face-à-face</h4><div class="h2h">${vs.map(([n,v])=>`<div><span>${flt(COL[m.color]?m.color:0)}<s>${esc(m.name)}</s></span><b>${v[0]}</b><i>${v.slice(0,2).map((x,j)=>x?`<u style="flex:${x};background:${CH[j?v[2]:m.color]||CREAM}"></u>`:'').join('')}</i><b>${v[1]}</b><span><s>${esc(n)}</s>${flt(COL[v[2]]?v[2]:0)}</span></div>`).join('')}</div></div>`:''}${WT?'':extra(m)}</article>
  <div class="hist"><div class="hd2"><h2>Parties jouées</h2>${APPLI&&games.length?`<button class="ic" data-a="wipes">${ic_('M4 7h16M9.500 7V4.500h5V7M6 7l1 13h10l1-13M10 11v5.500M14 11v5.500')}Effacer</button>`:''}</div>${APPLI?binRow():''}<div>${glist(games.slice(0,40))}</div>
- ${APPLI?`<section class="bak"><h2>Sauvegarde</h2><p>Tes parties sont gardées sur cet appareil. Sauvegarde-les dans un fichier pour ne pas les perdre ou les retrouver ailleurs.</p><div class="seg do"><button data-a="bsave">Sauvegarder</button><button data-a="bload">Récupérer</button></div><div class="vers"><span><b>Triple 20</b><small>Version du ${VERD}</small></span><button data-a="maj">Mettre à jour</button></div></section>`:online?'':'<p class="note">Ces résultats sont gardés sur cet appareil uniquement.</p>'}</div>`);fit()}
+ ${APPLI?`<section class="bak"><h2>Sauvegarde</h2><p>Tes parties sont gardées sur cet appareil. Sauvegarde-les dans un fichier pour ne pas les perdre ou les retrouver ailleurs.</p>${bkRow()}<div class="seg do"><button data-a="bsave">Sauvegarder</button><button data-a="bload">Récupérer</button></div><div class="vers"><span><b>Triple 20</b><small>Version du ${VERD}</small></span><button data-a="maj">Mettre à jour</button></div></section>`:online?'':'<p class="note">Ces résultats sont gardés sur cet appareil uniquement.</p>'}</div>`);fit()}
 
 /* ---------- effacer des parties : un jour ou tout, et 7 jours pour changer d'avis ---------- */
 let BIN=null;
@@ -1599,6 +1610,11 @@ const rkv=(m,k,solo)=>solo&&REC[k]&&m.rec[k]!==undefined?`${m.rec[k]} point${Mat
 /* ---------- sauvegarde dans un fichier ---------- */
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), idOk=q=>q&&typeof q==='object'&&typeof q.id==='string'&&/^[\w-]{1,60}$/.test(q.id);
 function backup(){return JSON.stringify({app:'triple-20',v:1,at:Date.now(),games,tours,sk:P.sk||{},players:S.players.filter(p=>!p.bot).map(p=>({name:p.name,color:p.color}))})}
+/* bk : at = dernière copie, r = dernier rappel. Le rappel revient toutes les 20 parties, sur la victoire seulement */
+let BR='';const bkL=()=>LS.get('bk')||{}, since=t=>games.filter(g=>g.at>(t||0)).length;
+const saved=at=>{LS.set('bk',{...bkL(),at});BR='';if(view==='partie'&&G&&st.win!==null)rWin();else if(view==='stats')rStats()};
+function bkRow(){const{at}=bkL(),n=since(at);return`<p class="bkd">${at?`Dernière sauvegarde : <b>${jour(at).replace(/^./,c=>c.toLowerCase())}</b>, ${n?nbp(n)+' depuis':'tout est à jour'}.`:n?`Pas encore de sauvegarde, ${nbp(n)} à protéger.`:''}</p>`}
+function remind(){if(!APPLI||BR===G.id)return;const k=bkL();BR=since(Math.max(k.at||0,k.r||0))>=20?G.id:'';if(BR)LS.set('bk',{...k,r:Date.now()})}
 /* ajoute sans jamais effacer : une partie déjà là (même identifiant) reste comme elle est */
 function restore(txt){let d;try{d=JSON.parse(txt)}catch{return null}
  if(!d||d.app!=='triple-20'||!Array.isArray(d.games))return null;
@@ -1610,6 +1626,8 @@ function restore(txt){let d;try{d=JSON.parse(txt)}catch{return null}
  if(d.sk&&typeof d.sk==='object'){P.sk=P.sk||{};for(const n of Object.keys(d.sk))if(!own(P.sk,n)&&n!=='__proto__'&&own(SK,String(d.sk[n])))P.sk[n]=+d.sk[n]}
  const L=(Array.isArray(d.players)?d.players:[]).filter(p=>p&&p.name&&!anon(String(p.name))).slice(0,8);
  if(L.length>1&&!S.tm&&S.players.every(p=>!p.bot&&(!p.name||anon(p.name))))S.players=L.map(p=>{const q=safeP(p);return{name:q.name.slice(0,18),color:q.color,bot:0}});
+ /* tout vient de ce fichier : la copie existe déjà */
+ if(games.length===g.o.length+g.same&&Number.isFinite(d.at)&&d.at<=Date.now()&&d.at>(bkL().at||0))LS.set('bk',{...bkL(),at:d.at});
  keep();return{n:g.o.length,same:g.same,t:t.o.length}}
 
 /* ---------- affiche du match ---------- */
@@ -1662,7 +1680,7 @@ function rTour(){$('tb').className=T?'run':'set';
   <div class="launch">${addRow('t',16)}<button class="pri${lack?' wait':''}" data-a="${lack?'add':'tstart'}">${lack?`Ajoute encore ${lack} joueur${lack>1?'s':''}`:cup?'Tirer au sort':'Lancer le championnat'}</button></div></div>`);grab($('tsh'));if(TO===1)TO=2;return}
  const b=bracket(T),nx=b.next[0],done=b.all.filter(m=>m.w!==null).length,P_=i=>T.players[i],c=b.champ;
  const F=b.rounds[b.rounds.length-1][0],pod=c===null?[]:T.fmt==='cup'?[c,F.l,b.p3?b.p3.w:null]:b.table.slice(0,3).map(r=>r.p);
- put('tb',`<header class="hero th ${c!==null?'ch':''}"><div class="pic"><img src="${img('p_tour')}" alt=""></div><div class="in"><h1>${c!==null?esc(P_(c).name):T.fmt==='cup'?'Coupe':'Championnat'}</h1><p>${c!==null?P_(c).mem?'remportent le tournoi !':'remporte le tournoi !':`${titre(T.cfg)}. ${done} match${done>1?'s':''} sur\u00a0${b.all.length}`}</p></div></header><div class="form tr">
+ put('tb',`<header class="hero th ${c!==null?'ch':''}"><div class="pic"><img src="${img('p_tour')}" alt=""></div><div class="in"><h1>${c!==null?esc(P_(c).name):T.fmt==='cup'?'Coupe':'Championnat'}</h1><p>${c!==null?many(P_(c))?'remportent le tournoi !':'remporte le tournoi !':`${titre(T.cfg)}. ${done} match${done>1?'s':''} sur\u00a0${b.all.length}`}</p></div></header><div class="form tr">
  ${c!==null?`${podium(pod.map(k=>k===null||k===undefined?null:{name:P_(k).name,color:P_(k).color,sk:skOf(P_(k)),sub:['1re','2e','3e'][pod.indexOf(k)]+' place'}))}<button class="pri" data-a="tnew">Nouveau tournoi</button>`:
  `<section class="nx"><h2>${rname(nx.id)}</h2><div class="du"><div style="--c:${COL[P_(nx.a).color]}">${lie(P_(nx.a).color,skOf(P_(nx.a)))}<b>${esc(P_(nx.a).name)}</b></div><div style="--c:${COL[P_(nx.b).color]}">${lie(P_(nx.b).color,skOf(P_(nx.b)))}<b>${esc(P_(nx.b).name)}</b></div></div><button class="pri" data-a="match" data-v="${nx.id}">Jouer ce match</button></section>`}
  ${T.fmt==='liga'?`<section><h2>Classement</h2><div class="scroll box"><table class="lt"><thead><tr><th></th><th>Joueur</th><th>Joués</th><th>Gagnés</th><th>Écart</th></tr></thead><tbody>${b.table.map((r,i)=>`<tr><td>${i+1}</td><td><span>${flt(P_(r.p).color)}${esc(P_(r.p).name)}</span></td><td>${r.j}</td><td>${r.w}</td><td>${r.d>0?'+':''}${String(r.d).replace('-','−')}</td></tr>`).join('')}</tbody></table></div></section>
@@ -1695,7 +1713,7 @@ const dlist=()=>`<datalist id="kn">${Object.keys(known()).filter(n=>!anon(n)).sl
 const redo=()=>view==='tournoi'?rTour():rHome();
 /* l'atelier : la fléchette en grand, puis son modèle et ses ailettes */
 let K=null;function rKit(pop){const p=K.i>=0?S.players[K.i]:null,c=p?p.color:K.c,m=tally()[K.n],cur=skOf({name:K.n,bot:K.bot}),s=K.tab==='m'&&K.at>=0?K.at:cur,q=SKN[s],ok=K.bot||skOk(m,s),v=ok?null:m?q[2](m):[0,1],y=$('dlg').open&&$('dlg').querySelector('.ks')?$('dlg').querySelector('.ks').scrollTop:0,fo=$('dlg').contains(document.activeElement)?document.activeElement.dataset:{};
- const why=ok?K.tab==='a'?`Ailettes ${FL[c]}`:q[1]:s<7?`${m?`${q[3]}, encore ${Math.max(1,v[2]).toLocaleString('fr-FR')} points`:`${q[3]}, à atteindre en jouant`}`:SKH[s]+(v[1]>1&&v[0]?` ${v[0]} sur ${v[1]}.`:'');
+ const why=ok?K.tab==='a'?`Ailettes ${FL[c]}`:q[1]:s<7?`${m?`${q[3]}, encore ${Math.max(1,v[2]).toLocaleString('fr-FR')} point${v[2]>1?'s':''}`:`${q[3]}, à atteindre en jouant`}`:SKH[s]+(v[1]>1&&v[0]?` ${v[0]} sur ${v[1]}.`:'');
  ask(`<div class="kit" style="--c:${COL[c]}"><div class="kh${ok?'':' no'}${pop?' go':''}">${lie(c,s)}<div><h2>${q[0]}</h2><p role="status">${why}</p>${ok?'<i class="kp ok"></i>':`<i class="kp"><u style="width:${Math.max(3,Math.min(100,(s<7?m?m.xp/(30*(q[2](m)[1]-1)**2):0:v[0]/v[1])*100))}%"></u></i>`}</div>${ok?'':lock_}</div>
  ${p&&!p.bot?`<div class="seg">${[['m','Modèle'],['a','Ailettes']].map(([a,b])=>`<button data-a="ktab" data-v="${a}" aria-pressed="${K.tab===a}">${b}</button>`).join('')}</div>`:''}
  <div class="ks">${K.tab==='m'?`<div class="skl">${skt(m,c,cur,K.at,'skin')}</div>`:`<div class="picks">${FL.map((n,i)=>`<button data-a="fly" data-v="${i}" aria-pressed="${c===i}" style="--c:${COL[i]}">${lie(i,cur)}<small>${n}</small></button>`).join('')}</div>`}</div>
@@ -1723,9 +1741,9 @@ const A={
  skin(d){const i=+d.v;K.at=i;if(skOk(tally()[K.n],i)){wear(K.n,i);snd.dart()}rKit(true)},
  fly(d){const p=S.players[K.i],c=+d.v,o=S.players.find(q=>q!==p&&q.color===c);if(o)o.color=p.color;p.color=c;keep();snd.dart();rKit(true)},
  kdone:()=>shut(),
- async bsave(){const name='triple-20-sauvegarde-'+dkey(new Date())+'.json',f=new File([backup()],name,{type:'application/json'});let can=false;try{can=!!(navigator.canShare&&navigator.canShare({files:[f]}))}catch{}
-  if(can&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[f]});return toast('Sauvegarde prête')}catch(e){if(e.name==='AbortError')return}}
-  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('Sauvegarde enregistrée dans tes téléchargements')},
+ async bsave(){const t0=Date.now(),name='triple-20-sauvegarde-'+dkey(new Date())+'.json',f=new File([backup()],name,{type:'application/json'});let can=false;try{can=!!(navigator.canShare&&navigator.canShare({files:[f]}))}catch{}
+  if(can&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[f]});saved(t0);return toast('Sauvegarde prête')}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);saved(t0);toast('Sauvegarde enregistrée dans tes téléchargements')},
  bload(){let i=$('bfile');if(!i){i=document.createElement('input');i.type='file';i.id='bfile';i.hidden=true;i.accept='.json,application/json,text/plain';i.onchange=async()=>{const f=i.files[0];i.value='';if(!f)return;let r=null;try{if(f.size<4e7)r=restore(await f.text())}catch{}
    const s=(n,a,b)=>n===1?a:n+' '+b;redraw();
    ask(!r?'<h2>Fichier non reconnu</h2><p>Choisis le fichier « triple-20-sauvegarde » créé avec le bouton Sauvegarder. Rien n’a été modifié.</p><div class="seg do"><button data-a="bload">Choisir un autre</button><button data-a="shut">Fermer</button></div>':r.full?'<h2>Plus assez de place</h2><p>L’appareil n’a pas pu tout enregistrer. Tes parties d’avant sont intactes.</p><div class="seg do"><button data-a="shut">Fermer</button></div>'
@@ -1775,7 +1793,7 @@ const A={
   ask(`<h2>L’affiche du match</h2><img class="pst" src="${u_}" alt="Affiche du match" width="1080" height="1350"><p class="note" id="psn">Appuie longuement sur l’image pour l’enregistrer ou l’envoyer.</p><div class="seg do">${can?'<button data-a="send">Envoyer</button>':''}${dl_?'<button data-a="save">Enregistrer</button>':''}<button data-a="shut">Fermer</button></div>`)},
  async send(){try{await navigator.share({files:[new File([PO.b],PO.name,{type:'image/jpeg'})]})}catch(e){if(e.name!=='AbortError'&&$('psn'))$('psn').textContent='L’envoi est bloqué ici. Appuie longuement sur l’image, ou fais une capture d’écran.'}},
  async save(){try{await dl_.save({filename:PO.name,data:PO.b});if($('psn'))$('psn').textContent='Image enregistrée.'}catch{if($('psn'))$('psn').textContent='Enregistrement refusé. Appuie longuement sur l’image, ou fais une capture d’écran.'}},
- named(){const L=people(record()).filter(p=>!p.bot&&anon(p.name));ask(`<h2>Qui a joué ?</h2><div class="rnm">${L.map(p=>`<label>${flt(p.color)}<input data-old="${esc(p.name)}" maxlength="18" placeholder="${esc(p.name)}" aria-label="Prénom de ${esc(p.name)}" autocomplete="off" list="kn"></label>`).join('')}</div>${dlist()}<p class="note" role="alert" id="rne">Les prénoms resteront pour les prochaines parties.</p><div class="seg do"><button data-a="shut">Plus tard</button><button data-a="renok" data-v="${G.id}">Valider</button></div>`);$('dlg').querySelector('input').focus()},
+ named(){const L=people(record()).filter(p=>!p.bot&&anon(p.name));ask(`<h2>Qui a joué ?</h2><div class="rnm">${L.map(p=>`<label>${flt(p.color)}<input data-old="${esc(p.name)}" maxlength="18" placeholder="${esc(p.name)}" aria-label="Prénom : ${esc(p.name)}" autocomplete="off" list="kn"></label>`).join('')}</div>${dlist()}<p class="note" role="alert" id="rne">Les prénoms resteront pour les prochaines parties.</p><div class="seg do"><button data-a="shut">Plus tard</button><button data-a="renok" data-v="${G.id}">Valider</button></div>`);$('dlg').querySelector('input').focus()},
  renok(d){const M={};$('dlg').querySelectorAll('input[data-old]').forEach(i=>{const v=i.value.trim();if(v&&v!==i.dataset.old)M[i.dataset.old]=v});const only=d.v||undefined,V=Object.values(M),say_=t=>$('rne').textContent=t;if(!V.length)return shut();
   if(new Set(V).size<V.length||clash(M,only))return say_('Ce prénom est déjà pris par quelqu’un de la même partie. Choisis-en un autre.');
   const dup=!only&&V.find(v=>tally()[v]),k='ren'+JSON.stringify(M);if(dup&&armed!==k){armed=k;return say_(`${dup} existe déjà. Valide encore pour réunir leurs parties.`)}
