@@ -818,6 +818,12 @@ html:not(.kb_) :focus-visible:not(input,select,textarea){outline-color:#0000}
 #bar{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr)}.cap_{display:flex;align-items:center}.cap_:last-child{justify-content:flex-end}
 #vol span.s>svg{translate:.05em 0}
 [data-th=pub] .pri{word-spacing:.14em}
+/* Cricket : touches utiles par volée dans la feuille de marque */
+.sheet.tv th em small{font:inherit}
+.sheet.tv th em{margin-left:auto;font:700 max(13px,calc(14*var(--k,1)))/1 var(--tx);color:#ffffffe0;white-space:nowrap}
+.sheet.tv2 th span{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 7px}.sheet.tv2 th .flt{grid-row:1/3}.sheet.tv2 th :is(u,em){grid-column:2;margin:0;text-align:left}.sheet.tv2:is(.n4,.n5,.n6,.n7,.n8) th span{grid-template-columns:minmax(0,1fr)}.sheet.tv2:is(.n4,.n5,.n6,.n7,.n8) th :is(u,em){grid-column:1;text-align:center}
+@media(max-width:359px){.sheet.tv th span{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 7px}.sheet.tv th .flt{grid-row:1/3}.sheet.tv th :is(u,em){grid-column:2;margin:0;text-align:left}.sheet.tv2.n3{min-width:0}.sheet.tv2.n4 th em small{display:none}
+.sheet.tv2:not(.n2) th span{grid-template-columns:minmax(0,1fr);padding-inline:4px;text-align:center}.sheet.tv2:not(.n2) th .flt{display:none}.sheet.tv2:not(.n2) th :is(u,em){grid-column:1;text-align:center}.sheet.tv2:not(.n2) th u{font-size:15px}.sheet.tv2:not(.n2) th em{letter-spacing:-.02em}}
 /* version installée : barre du bas des iPhone, encoche en paysage */
 body{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}nav{padding-bottom:env(safe-area-inset-bottom)}#game{padding-bottom:env(safe-area-inset-bottom)}#win{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}.sh .bx_{padding-bottom:calc(26px + env(safe-area-inset-bottom))}#toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 @media(max-width:640px) and (min-height:481px){dialog:not(:has(input)){padding-bottom:calc(22px + env(safe-area-inset-bottom))}dialog:has(.kit){padding-bottom:calc(14px + env(safe-area-inset-bottom))}dialog .kit{max-height:calc(86vh - 40px - env(safe-area-inset-bottom))}}
@@ -1176,7 +1182,7 @@ let games=[], online=false, liveDoc=null, dbase=null, botT=0, busy=false, dirty=
 const NK=[...Object.keys(zero()),'color','bot','legs','sc','st','i0','sk','em'],safeP=p=>{const o={...p,name:String(p.name||'Joueur').slice(0,40)};for(const k of NK)if(o[k]!==undefined)o[k]=+o[k]||0;if(!COL[o.color])o.color=0;if(o.sk!==undefined&&!SK[o.sk])o.sk=0;if(Array.isArray(o.mem))o.mem=o.mem.map(safeP);else delete o.mem;if(!(o.mem&&EMT[o.em]))delete o.em;return o};
 const safeG=g=>MO[g.mode]&&Array.isArray(g.players)?{...g,at:+g.at||0,win:+g.win,legs:+g.legs||1,start:+g.start||0,rounds:+g.rounds||0,v:typeof g.v==='string'?g.v:'',players:g.players.map(safeP)}:null;
 const safeT=t=>Array.isArray(t.players)&&t.players[t.champ]?{...t,at:+t.at||0,players:t.players.map(safeP)}:null;
-const APPLI=!!document.querySelector('link[rel=manifest]'),VER='eecf53a594',VERD='1er janvier 2027';
+const APPLI=!!document.querySelector('link[rel=manifest]'),VER='b2eca3b1db',VERD='1er janvier 2027';
 const setGames=g=>{games=g;TC=CC=null;LS.set('games',games)}, setTours=t=>{tours=t;TC=null;LS.set('tours',tours)};
 const people=g=>g.players.flatMap((p,i)=>p.mem?p.mem.map(q=>({...q,i,team:p.name})):[{...p,i}]);
 const known=()=>{const m={};games.forEach(g=>people(g).forEach(p=>{if(!p.bot&&!(p.name in m))m[p.name]=p.color}));return m};
@@ -1633,7 +1639,7 @@ function rGame(anim){
  $('win').hidden=s.win===null||hold;if(s.win!==null&&!hold)rWin();
  bot()}
 function sheet(){const r=record(),V=volleys(r).filter(v=>v.l===st.leg);
- if(!V.length)return'<p style="padding:10px 8px;font-weight:600">Les volées de la manche s’inscriront ici, avec la courbe du match.</p>';return story(r,st.leg,{side:1})+vtab(r,V)}
+ if(!V.length)return'<p style="padding:10px 8px;font-weight:600">Les volées de la manche s’inscriront ici, avec la courbe du match.</p>';return story(r,st.leg,{side:1})+vtab(r,V,r.mode==='cricket')}
 /* les chiffres d'une partie, qu'elle vienne de finir ou qu'elle soit relue */
 function duo(r){const m=r.mode,L=r.players.flatMap(q=>(q.mem||[]).filter(t=>t.darts!==undefined));if(!L.length)return'';const P1=PTS[m],f=t=>t.darts?(P1?t.pts:m==='cricket'?t.marks:t.ok)/t.darts:0;L.sort((a,b)=>f(b)-f(a));
  return`<div class="scroll"><table class="mvp"><thead><tr><th>Dans les équipes</th><th>${P1?'Moyenne':m==='cricket'?'Touches par volée':'Réussite'}</th></tr></thead><tbody>${L.map((l,i)=>`<tr><th><span>${emb(l)}${esc(l.name)}${i?'':' <em>Meilleur score</em>'}</span></th><td>${P1?avg(l):m==='cricket'?mpr(l):pct(l.ok,l.darts)}</td></tr>`).join('')}</tbody></table></div>`}
@@ -1772,8 +1778,9 @@ function tale(r,V,L){const o=[],w=r.win,m=r.mode,W=r.players[w];
   for(let i=1;i<n;i++){const a=L.map(s=>val(s,i)),b=Math.max(...a);if(a.filter(x=>x===b).length>1&&a[ld]===b)continue;const j=a.indexOf(b);if(j!==ld){if(ld>=0)ch++;ld=j;t0=i}}
   if(ld===w)o.push(!ch?`${W.name} ${p?'mènent':'mène'} du début à la fin.`:t0===n-1?`${W.name} ${p?'renversent':'renverse'} la partie à la toute dernière volée !`:`${W.name} ${p?'passent':'passe'} devant à la volée ${t0} et ne ${p?'lâchent':'lâche'} plus rien.`);if(ch>3)o.push(`La tête a changé ${ch} fois.`)}
  if(PTS[m]){const b=V.reduce((a,v)=>v.t>(a?a.t:59)?v:a,null);if(b)o.push(`Plus belle volée : ${b.t}${L.length>1?`, par ${dans(r.players[b.p])}`:''}.`)}return o.join(' ')}
-function vtab(r,V){const N=r.players.length,c={},rows=[];V.forEach(v=>{const i=c[v.p]=(c[v.p]??-1)+1;(rows[i]=rows[i]||[])[v.p]=v});
- return`<div class="scroll"><table class="sheet n${N}" style="--n:${N}"><thead><tr><th></th>${r.players.map(p=>`<th style="--c:${COL[p.color]}"><span>${N<5?emb(p):''}<u>${esc(p.name)}</u></span></th>`).join('')}</tr></thead><tbody>${rows.map((q,i)=>`<tr><td>${i+1}</td>${Array.from({length:N},(_,p)=>`<td style="--c:${COL[r.players[p].color]}">${q[p]?`<span><i${!q[p].b&&PTS[r.mode]&&q[p].t>99?' class="hi"':''}>${q[p].b?'trop haut':q[p].t>0?'+'+q[p].t:q[p].t<0?'−'+-q[p].t:'0'}</i><b${r.mode==='x01'&&!q[p].z?' class="hi"':''}>${r.mode==='clock'&&q[p].z>20?'B':q[p].z}</b></span>`:''}</td>`).join('')}</tr>`).reverse().join('')}</tbody></table></div>`}
+/* k : au Cricket, pendant la partie, les touches utiles par volée à côté du prénom (dessous quand la bande est étroite) */
+function vtab(r,V,k){const N=r.players.length,c={},rows=[];V.forEach(v=>{const i=c[v.p]=(c[v.p]??-1)+1;(rows[i]=rows[i]||[])[v.p]=v});
+ return`<div class="scroll"><table class="sheet n${N}${k?' tv'+(N>2||r.players.some(p=>p.name.length>8)?' tv2':''):''}" style="--n:${N}"><thead><tr><th></th>${r.players.map(p=>`<th style="--c:${COL[p.color]}"><span>${N<5?emb(p):''}<u>${esc(p.name)}</u>${k&&p.darts?`<em>${(p.marks/p.darts*3).toFixed(1).replace('.',',')}<small> / volée</small></em>`:''}</span></th>`).join('')}</tr></thead><tbody>${rows.map((q,i)=>`<tr><td>${i+1}</td>${Array.from({length:N},(_,p)=>`<td style="--c:${COL[r.players[p].color]}">${q[p]?`<span><i${!q[p].b&&PTS[r.mode]&&q[p].t>99?' class="hi"':''}>${q[p].b?'trop haut':q[p].t>0?'+'+q[p].t:q[p].t<0?'−'+-q[p].t:'0'}</i><b${r.mode==='x01'&&!q[p].z?' class="hi"':''}>${r.mode==='clock'&&q[p].z>20?'B':q[p].z}</b></span>`:''}</td>`).join('')}</tr>`).reverse().join('')}</tbody></table></div>`}
 let SR=null,PO=null;
 function story(r,leg,o={}){const A_=volleys(r),legs=[...new Set(A_.map(v=>v.l))];leg=leg||legs[legs.length-1];const V=A_.filter(v=>v.l===leg);if(!V.length)return'';SR=o.side?SR:r;
  const L=lines(r,V),n=Math.max(...L.map(s=>s.v.length)),m=r.mode,ok=STO[m]&&n>2,all=L.flatMap(s=>s.v),hi=m==='cricket'||m==='clock'?21:Math.max(...all),lo=m==='clock'?1:0,b=PTS[m]?V.reduce((a,v)=>v.t>(a?a.t:59)?v:a,null):null,t=o.side?'':tale(r,V,L);
