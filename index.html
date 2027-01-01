@@ -766,6 +766,9 @@ html:not(.kb_) :focus-visible:not(input,select,textarea){outline-color:#0000}
 #win .ft .seg.do svg{width:20px;height:20px;flex:none}#win .ft .seg.do button.alt{flex-grow:1.200;background:var(--cr);color:#1c0a0d;box-shadow:0 4px 14px #0006}
 @media(min-width:700px),(max-height:480px) and (orientation:landscape){#win .ft .seg.do button{flex-direction:row;gap:9px;min-height:54px;font-size:15.500px}}
 @media(max-height:480px) and (orientation:landscape){#win .ft .seg.do button{min-height:48px;gap:7px;font-size:14px}}
+/* collection et choix du modèle : la fléchette entière, ailette comprise */
+.skt,.kit .skt{height:112px}.skl .skt span img,.kit .skt span img,.skl:not(.kit *) .skt.no span img,.kit .skt.no span img{width:106%;left:-3%;top:2px}
+@media(min-width:700px){.skl:not(.kit *) .skt{height:124px}}
 /* version installée : barre du bas des iPhone, encoche en paysage */
 body{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}nav{padding-bottom:env(safe-area-inset-bottom)}#game{padding-bottom:env(safe-area-inset-bottom)}#win{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}.sh .bx_{padding-bottom:calc(26px + env(safe-area-inset-bottom))}#toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 @media(max-width:640px) and (min-height:481px){dialog:not(:has(input)){padding-bottom:calc(22px + env(safe-area-inset-bottom))}dialog:has(.kit){padding-bottom:calc(14px + env(safe-area-inset-bottom))}dialog .kit{max-height:calc(86vh - 40px - env(safe-area-inset-bottom))}}
@@ -986,8 +989,11 @@ function play(g){
 function cricketAim(s,cv){const p=s.cur,o=s.score.filter((_,j)=>j!==p),behind=o.length&&(cv==='cut'?s.score[p]>Math.min(...o):s.score[p]<Math.max(...o));
  const live=CN.filter((n,i)=>s.mk[p][i]>=3&&s.mk.some((q,j)=>j!==p&&q[i]<3)),todo=CN.filter((n,i)=>s.mk[p][i]<3);
  const thief=n=>cv==='no'?-1:s.mk.findIndex((q,j)=>j!==p&&q[CN.indexOf(n)]>=3),pts=(behind&&live.length>0)||!todo.length,n=(pts?live[0]:behind?todo[0]:todo.find(q=>thief(q)>=0)||todo[0])||20;
+ /* les deux idées du tour : où marquer (atk) et quoi fermer pour ne pas subir (def) */
  const i=CN.indexOf(n),J=s.mk.map((_,j)=>j).filter(j=>j!==p);
- return{k:n===25?'D25':'T'+n,pts,n,by:pts?-1:thief(n),left:pts?0:3-s.mk[p][i],to:pts?J.filter(j=>s.mk[j][i]<3):[],from:pts||cv==='no'?[]:J.filter(j=>s.mk[j][i]>=3)}}
+ /* L : les numéros ; J : les joueurs concernés ; mix : pas les mêmes joueurs selon le numéro */
+ const lot=(L,f)=>{if(!L.length)return null;const K=L.map(q=>CN.indexOf(q)),W=J.filter(j=>K.some(f(j)));return W.length?{L,J:W,mix:W.some(j=>!K.every(f(j)))}:null};
+ return{k:n===25?'D25':'T'+n,pts,n,by:pts?-1:thief(n),left:pts?0:3-s.mk[p][i],to:pts?J.filter(j=>s.mk[j][i]<3):[],from:pts||cv==='no'?[]:J.filter(j=>s.mk[j][i]>=3),atk:cv==='no'?null:lot(live,j=>k=>s.mk[j][k]<3),def:cv==='no'?null:lot(todo.filter(q=>thief(q)>=0),j=>k=>s.mk[j][k]>=3)}}
 /* touches utiles du pavé : n = numéros (avec Simple, Double, Triple si m), k = cases directes */
 function pads(s,c,pl){const m=c.mode,p=s.cur,all=Array.from({length:20},(_,i)=>i+1),sdt=n=>n===25?['S25','D25']:['S'+n,'D'+n,'T'+n];
  if(m==='cricket')return{m:1,n:[15,16,17,18,19,20,25],dead:CN.filter((n,i)=>s.mk[p][i]>=3&&(c.cv==='no'||!s.mk.some((q,j)=>j!==p&&q[i]<3)))};
@@ -1117,7 +1123,7 @@ let games=[], online=false, liveDoc=null, dbase=null, botT=0, busy=false, dirty=
 const NK=[...Object.keys(zero()),'color','bot','legs','sc','st','i0','sk','em'],safeP=p=>{const o={...p,name:String(p.name||'Joueur').slice(0,40)};for(const k of NK)if(o[k]!==undefined)o[k]=+o[k]||0;if(!COL[o.color])o.color=0;if(o.sk!==undefined&&!SK[o.sk])o.sk=0;if(Array.isArray(o.mem))o.mem=o.mem.map(safeP);else delete o.mem;if(!(o.mem&&EMT[o.em]))delete o.em;return o};
 const safeG=g=>MO[g.mode]&&Array.isArray(g.players)?{...g,at:+g.at||0,win:+g.win,legs:+g.legs||1,start:+g.start||0,rounds:+g.rounds||0,v:typeof g.v==='string'?g.v:'',players:g.players.map(safeP)}:null;
 const safeT=t=>Array.isArray(t.players)&&t.players[t.champ]?{...t,at:+t.at||0,players:t.players.map(safeP)}:null;
-const APPLI=!!document.querySelector('link[rel=manifest]'),VER='e712237a4c',VERD='1er janvier 2027';
+const APPLI=!!document.querySelector('link[rel=manifest]'),VER='30b0008d8b',VERD='1er janvier 2027';
 const setGames=g=>{games=g;TC=CC=null;LS.set('games',games)}, setTours=t=>{tours=t;TC=null;LS.set('tours',tours)};
 const people=g=>g.players.flatMap((p,i)=>p.mem?p.mem.map(q=>({...q,i,team:p.name})):[{...p,i}]);
 const known=()=>{const m={};games.forEach(g=>people(g).forEach(p=>{if(!p.bot&&!(p.name in m))m[p.name]=p.color}));return m};
@@ -1148,8 +1154,8 @@ const VX=['voice','vt','coach','vm','fun'];
 /* « | » sépare des morceaux dits l'un après l'autre, avec un vrai silence entre eux */
 let spN=0,spT,spU;function hush(){spN++;clearTimeout(spT);spU=null;if(window.speechSynthesis)speechSynthesis.cancel()}
 function speak(t){hush();const N=spN,V=view,Q=t.split('|').map(q=>q.trim()).filter(Boolean),v=speechSynthesis.getVoices().find(v=>/^fr/i.test(v.lang));
- (function go(i){if(N!==spN||i&&(view!==V||document.hidden))return;const u=spU=new SpeechSynthesisUtterance(Q[i]);u.lang='fr-FR';u.rate=.95;if(v)u.voice=v;
-  if(i+1<Q.length){let ok=0;const nx=()=>{if(ok||N!==spN)return;ok=1;clearTimeout(spT);spT=setTimeout(()=>go(i+1),/^donc/.test(Q[i+1])?450:250)};u.onend=u.onerror=nx;spT=setTimeout(nx,2500+Q[i].length*110)}
+ (function go(i){if(N!==spN||i&&(view!==V||document.hidden))return;const u=spU=new SpeechSynthesisUtterance(Q[i]);u.lang='fr-FR';u.rate=/^tu peux m|^(sinon, )?ferme |^ou l/.test(Q[i])?.88:.95;if(v)u.voice=v;
+  if(i+1<Q.length){let ok=0;const nx=()=>{if(ok||N!==spN)return;ok=1;clearTimeout(spT);spT=setTimeout(()=>go(i+1),/^donc/.test(Q[i+1])?450:/^sinon/.test(Q[i+1])?600:250)};u.onend=u.onerror=nx;spT=setTimeout(nx,2500+Q[i].length*110)}
   speechSynthesis.speak(u)})(0)}
 /* réveil muet : iPhone et iPad n'autorisent la voix que depuis un toucher */
 function wake(){if(window.speechSynthesis)try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch{}}
@@ -1325,9 +1331,14 @@ function coach(old,h){const q=plan();if(!q)return'';const{a,w}=q,m=G.cfg.mode,s=
   if(a.entry)return fresh?'commence par un double':'';
   if(a.fin)return had&&old.a.fin&&old.w[0]===h.k&&old.w.slice(1).join()===w.join()?'':left+L;
   return had&&old.a.fin&&a.leave?left+`vise ${L.replace(/^bulle/,'la bulle')}|pour laisser ${a.leave}`:''}
- if(had&&old.a.lab&&a.lab&&m==='cricket'&&old.a.aim.n===a.aim.n&&old.a.aim.pts===a.aim.pts)return'';
- if(m==='cricket'){const z=a.aim,n=z.n===25?'bulle':z.n;const Q=L=>L.map(i=>G.players[i]),N=L=>noms(Q(L).map(dans)),F=z.from,pl=F.length>1||F.length&&many(G.players[F[0]]);
-  return z.pts?`${G.cfg.cv==='cut'?'donne des points '+aux(Q(z.to)):'marque des points'} sur le ${n}`:`ferme le ${n}, `+(F.length?G.cfg.cv==='cut'?`sinon ${N(F)} te ${pl?'mettent':'met'} des points`:`${N(F)} y marque${pl?'nt':''} des points`:a.lab[1].replace(' 1 ',' une '))}
+ /* Cricket : les deux choix, marquer puis fermer, en phrases courtes (trois numéros au plus) ; en cours de volée, seulement ce qui est nouveau */
+ if(m==='cricket'){const cut=G.cfg.cv==='cut',N=G.players.length,ou=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' ou '+L[L.length-1],num_=L=>L.map(n=>n===25?'la bulle':'le '+n).join('|ou '),c3=q=>({...q,L:q.L.slice(0,3)}),
+   duo=z=>[z.atk&&['a',c3(z.atk)],z.def?['d',c3(z.def)]:!z.pts&&['f',{L:[z.n]}]].filter(Boolean),dit=had&&old.a.aim?duo(old.a.aim):[];
+  return duo(a.aim).filter(([t,q],i,Z)=>!dit.some(([u,r])=>u===t&&q.L.every(n=>r.L.includes(n)))&&!(t==='f'&&i&&dit.some(([u])=>u==='a'))).map(([t,q],i,Z)=>{const Q=(q.J||[]).map(j=>G.players[j]),tous=Q.length>2&&Q.length===N-1,n=(i?'sinon, ':'')+'ferme '+num_(q.L);
+   if(t==='f')return n+(i?'':', '+a.lab[1].replace(' 1 ',' une '));
+   if(t==='a')return`tu peux ${cut?'mettre des points '+(tous?'à tous':q.mix?ou(Q.map(x=>aux([x]))):aux(Q)):'marquer'} sur ${num_(q.L)}`;
+   const qui=tous?'tous':(q.mix?ou:noms)(Q.map(dans)),pl=!tous&&(Q.some(many)||!q.mix&&Q.length>1);
+   return Z.length>1||q.L.length>1||tous?`${n} contre ${qui}`:`${n}, sinon ${qui} `+(cut?`te ${pl?'mettent':'met'} des points`:`y marque${pl?'nt':''} des points`)}).join('|')}
  if(m==='clock')return had&&old.w[0]===w[0]?'':fresh?s.score[s.cur]>20?'touche la bulle pour gagner':'touche le '+s.score[s.cur]:s.score[s.cur]>20?'la bulle pour gagner':'le '+s.score[s.cur];
  if(m==='killer'){const t=s.kil[s.cur],o=t?a.labs[alt%a.labs.length][0]:'';return had&&old.w[0]===w[0]&&!!old.a.labs===!!a.labs?'':(t?o+', ':'')+(G.cfg.kz==='all'?'touche le '+num(w[0]):sayK(w[0]))+(t?'':' pour devenir Killer')}
  if(!fresh||m==='countup')return'';
